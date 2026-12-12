@@ -406,18 +406,11 @@ git push origin v1.0.0
 
 GitHub release notes are auto-generated from PR titles — Conventional Commits,
 grouped by the label-based categories in `.github/release.yml` (Features,
-Bug Fixes, Dependencies, Build & CI/CD, …). On every tag, the release workflow
-also maintains [`CHANGELOG.md`](CHANGELOG.md): it runs
-`make changelog VERSION=<version>`, which folds the Conventional Commits since
-the previous tag into a new `## [<version>]` section (clearing the
-`## [Unreleased]` staging notes), regenerates the manual's changelog page
-(`docs/changelog.html`) from it, then commits both files to `main` as
-`chore(release): add changelog for v<version>` and dispatches the Pages
-workflow so the live manual updates in the same run. That bot push uses
-`GITHUB_TOKEN`, which does not trigger workflows, so it costs no CI minutes.
-Preview a section locally with
-`dotnet run scripts/update-changelog.cs -- --version <version> --dry-run`; the
-generator is idempotent — re-running it for an existing version is a no-op.
+Bug Fixes, Dependencies, Build & CI/CD, …) — and can be edited on the release
+page afterwards. [`CHANGELOG.md`](CHANGELOG.md) is maintained manually: add
+notes under `## [Unreleased]`, and when releasing move them into a new
+`## [<version>] - <date>` section, mirror the change in the manual's
+`docs/changelog.html`, and commit both files before tagging.
 
 ## License
 

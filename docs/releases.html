@@ -47,14 +47,17 @@ git push origin v1.2.0</code></pre>
     (<code>make publish RID=… VERSION=…</code>), generates checksums, and creates the GitHub release with
     auto-generated notes grouped from Conventional Commit <a href="https://github.com/phatngth-dev/net-expense-tracker-cli/blob/main/.github/release.yml">label categories</a>.</p>
 
-    <h2>Changelog automation</h2>
-    <p>On every tag, the release workflow also runs <code>make changelog VERSION=&lt;version&gt;</code> (the
-    <code>scripts/update-changelog.cs</code> file-based app), which folds the Conventional Commits since the
-    previous tag into a new <code>## [&lt;version&gt;]</code> section in <code>CHANGELOG.md</code> and regenerates the
-    manual's <a href="changelog.html">changelog page</a>. It then commits both files to <code>main</code> as
-    <code>chore(release): add changelog for v&lt;version&gt;</code> and dispatches the Pages workflow so the live
-    manual updates in the same run. Preview a section locally with:</p>
-    <pre><code>dotnet run scripts/update-changelog.cs -- --version 1.2.0 --dry-run</code></pre>
+    <h2>Changelog (manual)</h2>
+    <p>The changelog is maintained by hand — there is no generator. Before tagging a release:</p>
+    <ol>
+      <li>Move the <code>## [Unreleased]</code> notes in <code>CHANGELOG.md</code> into a new
+      <code>## [&lt;version&gt;] - &lt;date&gt;</code> section below it.</li>
+      <li>Mirror the same section in this manual's <a href="changelog.html">changelog page</a>
+      (<code>docs/changelog.html</code>).</li>
+      <li>Commit both files (for example <code>docs: add changelog for v&lt;version&gt;</code>), then tag.</li>
+    </ol>
+    <p>The Pages workflow redeploys the manual whenever <code>docs/</code> changes on <code>main</code>, so the
+    published changelog page stays in sync with the tagged release.</p>
   </main>
   <footer>expense-cli manual · <a href="https://github.com/phatngth-dev/net-expense-tracker-cli">source on GitHub</a></footer>
 </body>

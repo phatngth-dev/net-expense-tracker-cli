@@ -24,22 +24,17 @@
 <p>All notable changes to this project are documented in this file.</p>
 <p>The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),</p>
 <p>and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).</p>
-<p>Release sections are generated from Conventional Commit subjects with</p>
-<p>`make changelog VERSION=&lt;version&gt;` (also run automatically by the release</p>
-<p>workflow on every tag). Add work-in-progress notes under</p>
-<p>`## [Unreleased]`; the next release folds them, with the commit history,</p>
-<p>into its own section.</p>
+<p>This changelog is maintained manually. Add work-in-progress notes under</p>
+<p>`## [Unreleased]`; when releasing, move them into a new</p>
+<p>`## [&lt;version&gt;] - &lt;date&gt;` section above the previous release and mirror</p>
+<p>the change in `docs/changelog.html`.</p>
 <h2>[Unreleased]</h2>
-<h3>Features</h3>
-<p class="changelog-entry">- Expense budgets, categories, summaries, and CSV/JSON/text export</p>
-<p>  (single-file and per-category multi-file with per-file audit records)</p>
-<p class="changelog-entry">- JSON, CSV, and text storage modes with stamp-validated caching and</p>
-<p>  atomic writes</p>
-<p class="changelog-entry">- Full CLI: `expense`, `budget`, `category`, `export`, and `storage`</p>
-<p>  command modules with root-level aliases, generated help, and</p>
-<p>  success/failure/usage exit codes</p>
-<p class="changelog-entry">- GNU Make task runner (`make help`) with a .NET file-based coverage gate</p>
 <h2>[1.0.0] - 2026-12-12</h2>
+<h3>Highlights</h3>
+<p class="changelog-entry">- Expense budgets, categories, summaries, and CSV/JSON/text export (single-file and per-category multi-file with per-file audit records)</p>
+<p class="changelog-entry">- JSON, CSV, and text storage modes with stamp-validated caching and atomic writes</p>
+<p class="changelog-entry">- Full CLI: `expense`, `budget`, `category`, `export`, and `storage` command modules with root-level aliases, generated help, and success/failure/usage exit codes</p>
+<p class="changelog-entry">- GNU Make task runner (`make help`) with a .NET file-based coverage gate</p>
 <h3>Features</h3>
 <p class="changelog-entry">- feature: wire handler registration</p>
 <p class="changelog-entry">- budgets: add budget feature handlers</p>

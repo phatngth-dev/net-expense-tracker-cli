@@ -36,7 +36,6 @@
         <tr><td><code>make coverage</code></td><td>Tests under coverage with the 90% line / 80% branch gate</td></tr>
         <tr><td><code>make smoke</code></td><td>End-to-end CLI smoke test against a temporary data directory</td></tr>
         <tr><td><code>make publish RID=…</code></td><td>Self-contained single-file publish for a runtime identifier</td></tr>
-        <tr><td><code>make changelog VERSION=x.y.z</code></td><td>Generate the <code>CHANGELOG.md</code> section and this manual's changelog page</td></tr>
         <tr><td><code>make ci</code></td><td>restore → format → build → coverage (the CI pipeline)</td></tr>
         <tr><td><code>make clean</code></td><td>Remove build outputs and coverage artifacts</td></tr>
       </tbody>
@@ -56,13 +55,11 @@
     <code>scripts/check-coverage.cs</code> — a .NET file-based app (<code>dotnet run scripts/check-coverage.cs</code>),
     no Python involved. Current coverage is about 94% line / 80% branch; the gate requires 90% / 80%.</p>
 
-    <h2>Changelog generation</h2>
-    <p>Release sections are generated from Conventional Commit subjects since the previous tag:</p>
-    <pre><code>make changelog VERSION=1.2.0            # fold commits into CHANGELOG.md + docs/changelog.html
-dotnet run scripts/update-changelog.cs -- --version 1.2.0 --dry-run   # preview only</code></pre>
-    <p>The generator groups subjects into Features, Bug Fixes, Performance, Refactoring, Documentation,
-    Tests, Build &amp; CI/CD and Other Changes, inserts the new section below <code>## [Unreleased]</code>, and
-    regenerates the manual's changelog page. Re-running it for an existing version is a no-op.</p>
+    <h2>Changelog (manual)</h2>
+    <p>The changelog is maintained by hand. Add work-in-progress notes under <code>## [Unreleased]</code> in
+    <code>CHANGELOG.md</code>; at release time, move them into a new <code>## [&lt;version&gt;] - &lt;date&gt;</code>
+    section, mirror the change in <code>docs/changelog.html</code>, and commit both files before tagging
+    (see <a href="releases.html">Releases</a>).</p>
 
     <h2>CI/CD</h2>
     <table>
