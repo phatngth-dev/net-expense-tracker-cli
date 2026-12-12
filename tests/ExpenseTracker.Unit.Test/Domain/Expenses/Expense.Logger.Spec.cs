@@ -53,5 +53,19 @@ public sealed class ExpenseLoggerSpec
 
         act.Should().NotThrow();
     }
+
+    [Fact]
+    public void LogExpenseExport_ShouldNotThrow()
+    {
+        var logger = NullLogger.Instance;
+
+        var act = () =>
+        {
+            logger.LogExpenseExportSuccess(3);
+            logger.LogExpenseExportFailure("invalid");
+        };
+
+        act.Should().NotThrow();
+    }
     #endregion
 }

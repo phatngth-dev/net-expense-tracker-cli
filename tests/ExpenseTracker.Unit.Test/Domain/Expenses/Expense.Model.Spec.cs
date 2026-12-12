@@ -52,11 +52,11 @@ public sealed class ExpenseModelSpec
         { new ExpenseFilter(Category: ""), true },
         { new ExpenseFilter(Category: "   "), true },
         // All criteria set.
-        { new ExpenseFilter(6, 2024, 15, "Food"), true },
-        { new ExpenseFilter(7, 2024, 15, "Food"), false },
-        { new ExpenseFilter(6, 2023, 15, "Food"), false },
-        { new ExpenseFilter(6, 2024, 16, "Food"), false },
-        { new ExpenseFilter(6, 2024, 15, "Travel"), false }
+        { new ExpenseFilter(Month: 6, Year: 2024, Day: 15, Category: "Food"), true },
+        { new ExpenseFilter(Month: 7, Year: 2024, Day: 15, Category: "Food"), false },
+        { new ExpenseFilter(Month: 6, Year: 2023, Day: 15, Category: "Food"), false },
+        { new ExpenseFilter(Month: 6, Year: 2024, Day: 16, Category: "Food"), false },
+        { new ExpenseFilter(Month: 6, Year: 2024, Day: 15, Category: "Travel"), false }
     };
     #endregion
 

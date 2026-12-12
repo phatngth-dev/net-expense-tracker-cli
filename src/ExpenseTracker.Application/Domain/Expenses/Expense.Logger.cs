@@ -106,4 +106,22 @@ public static partial class ExpenseLogger
         this ILogger logger,
         string errors);
     #endregion
+
+    #region Export
+    [LoggerMessage(
+        EventId = 2011,
+        Level = LogLevel.Information,
+        Message = "Expense export completed. Count: {Count}")]
+    public static partial void LogExpenseExportSuccess(
+        this ILogger logger,
+        int count);
+
+    [LoggerMessage(
+        EventId = 2012,
+        Level = LogLevel.Warning,
+        Message = "Expense export failed. Errors: {Errors}")]
+    public static partial void LogExpenseExportFailure(
+        this ILogger logger,
+        string errors);
+    #endregion
 }
