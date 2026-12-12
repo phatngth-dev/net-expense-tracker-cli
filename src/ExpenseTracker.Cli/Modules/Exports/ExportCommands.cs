@@ -39,10 +39,10 @@ public static partial class ExportCommands
             if (formatValue is not null &&
                 !Enum.TryParse<ExportFormat>(formatValue, ignoreCase: true, out exportFormat))
             {
-                errorWriter.WriteLine(string.Format(
+                errorWriter.WriteLine($"[USAGE] {string.Format(
                     CultureInfo.InvariantCulture,
                     Constants.Commands.Export.Results.Errors.InvalidFormat,
-                    formatValue));
+                    formatValue)}");
                 return ExitCodes.Usage;
             }
 
@@ -51,10 +51,10 @@ public static partial class ExportCommands
             if (modeValue is not null &&
                 !Enum.TryParse<ExportMode>(modeValue, ignoreCase: true, out exportMode))
             {
-                errorWriter.WriteLine(string.Format(
+                errorWriter.WriteLine($"[USAGE] {string.Format(
                     CultureInfo.InvariantCulture,
                     Constants.Commands.Export.Results.Errors.InvalidMode,
-                    modeValue));
+                    modeValue)}");
                 return ExitCodes.Usage;
             }
 
