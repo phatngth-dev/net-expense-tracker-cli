@@ -66,7 +66,7 @@
       <thead><tr><th>Workflow</th><th>Trigger</th><th>What it does</th></tr></thead>
       <tbody>
         <tr><td><code>CI</code></td><td>Push/PR to <code>main</code>/<code>develop</code>/<code>dev</code>, manual dispatch</td><td>Ubuntu job: <code>make restore/format/build/coverage</code> with the coverage gate and a coverage artifact; Windows smoke job (main/dispatch only) runs the same Make targets.</td></tr>
-        <tr><td><code>Release</code></td><td>Tag <code>v*.*.*</code> or manual dispatch</td><td>Verifies, publishes single-file binaries for linux-x64/osx-arm64/win-x64, generates <code>SHA256SUMS</code>, creates the GitHub release, then updates the changelog and redeploys this manual.</td></tr>
+        <tr><td><code>Release</code></td><td>Tag <code>v*.*.*</code> or manual dispatch</td><td>Verifies, publishes single-file binaries for linux-x64/osx-arm64/win-x64, generates <code>SHA256SUMS</code>, creates the GitHub release. Edit the release notes on GitHub afterwards if needed; the changelog is maintained manually (see above).</td></tr>
         <tr><td><code>Pages</code></td><td>Push to <code>main</code> touching <code>docs/</code>, manual dispatch</td><td>Deploys this manual to GitHub Pages.</td></tr>
       </tbody>
     </table>

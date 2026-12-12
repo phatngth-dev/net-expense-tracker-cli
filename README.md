@@ -370,7 +370,7 @@ make help      # list all targets
 
 Targets: `restore`, `format`, `format-fix`, `build`, `run` (`ARGS=...`),
 `test`, `coverage`, `ci`, `clean`, `publish` (`RID=... VERSION=...`), `smoke`,
-`sdk-version`, `changelog` (`VERSION=...`).
+`sdk-version`.
 
 ## CI/CD
 
