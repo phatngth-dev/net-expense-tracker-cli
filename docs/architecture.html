@@ -93,9 +93,9 @@ tests/
 
     <h2>Testing strategy</h2>
     <ul>
-      <li><strong>Unit tests</strong> (468) — domain rules, handler pipelines with Moq repositories, store round-trips, DI registration, formatter/message/constant contracts.</li>
-      <li><strong>Integration tests</strong> (18) — handlers and repositories against real temporary storage, including CSV/text storage modes and cross-provider persistence.</li>
-      <li><strong>CLI tests</strong> (28) — full workflows through <code>Program.RunAsync</code> with in-memory <code>StringWriter</code>s, plus formatting/message/constant specs.</li>
+      <li><strong>Unit tests</strong> (480) — domain rules, handler pipelines with Moq repositories, store round-trips, DI registration, formatter/message/constant contracts.</li>
+      <li><strong>Integration tests</strong> (24) — handlers and repositories against real temporary storage, including CSV/text storage modes and cross-provider persistence.</li>
+      <li><strong>CLI tests</strong> (31) — full workflows through <code>Program.RunAsync</code> with in-memory <code>StringWriter</code>s, plus formatting/message/constant specs.</li>
       <li>Coverage gate: 90% line / 80% branch over the shipped assemblies, enforced by <code>make coverage</code> (see <a href="development.html">Development</a>).</li>
     </ul>
   </main>

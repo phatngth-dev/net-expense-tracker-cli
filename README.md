@@ -32,7 +32,7 @@ with vertical-slice features and a railway-oriented application API.
 - Storage inspection commands (`storage info|path|init`).
 - Layered domain/feature/infrastructure/CLI design with per-module command
   partials, nested argument/command/message constants, and formatter partials.
-- Unit, integration and CLI test suites (504 tests) built with xUnit v3,
+- Unit, integration and CLI test suites (535 tests) built with xUnit v3,
   AwesomeAssertions, Moq, theory data and parameterized cases.
 - CI enforces format, build and a 90% line / 80% branch coverage gate.
 
@@ -91,9 +91,9 @@ The repository opts in to the Microsoft Testing Platform runner through
 
 ```text
 tests/
-  ExpenseTracker.Unit.Test/         Domain, feature-handler, store and DI tests (468)
-  ExpenseTracker.Cli.Test/          Formatting, messages, constants, and full CLI workflows (28)
-  ExpenseTracker.Integration.Test/  Real-storage workflows per module (18)
+  ExpenseTracker.Unit.Test/         Domain, feature-handler, store and DI tests (480)
+  ExpenseTracker.Cli.Test/          Formatting, messages, constants, and full CLI workflows (31)
+  ExpenseTracker.Integration.Test/  Real-storage workflows per module (24)
 ```
 
 ## Documentation

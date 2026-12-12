@@ -32,7 +32,7 @@
         <tr><td><code>make format</code> / <code>format-fix</code></td><td>Verify / apply <code>dotnet format</code></td></tr>
         <tr><td><code>make build</code></td><td>Build the solution (<code>CONFIG=Release</code> by default; <code>VERSION=</code> stamps the assembly)</td></tr>
         <tr><td><code>make run ARGS='…'</code></td><td>Run the CLI from source</td></tr>
-        <tr><td><code>make test</code></td><td>Build, then run the full test suite (514 tests)</td></tr>
+        <tr><td><code>make test</code></td><td>Build, then run the full test suite (535 tests)</td></tr>
         <tr><td><code>make coverage</code></td><td>Tests under coverage with the 90% line / 80% branch gate</td></tr>
         <tr><td><code>make smoke</code></td><td>End-to-end CLI smoke test against a temporary data directory</td></tr>
         <tr><td><code>make publish RID=…</code></td><td>Self-contained single-file publish for a runtime identifier</td></tr>
@@ -43,7 +43,7 @@
     </table>
 
     <h2>Tests</h2>
-    <pre><code>make test        # 514 tests: 468 unit + 18 integration + 28 CLI</code></pre>
+    <pre><code>make test        # 535 tests: 480 unit + 24 integration + 31 CLI</code></pre>
     <p>Test projects use xUnit v3 on the Microsoft Testing Platform (configured in <code>global.json</code>),
     AwesomeAssertions, theory data and Moq repository mocks in unit tests. Integration and CLI tests run
     against real temporary storage directories (via <code>EXPENSE_TRACKER_DATA_DIR</code>), so they exercise the
