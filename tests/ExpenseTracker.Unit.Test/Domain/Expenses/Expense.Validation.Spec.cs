@@ -9,13 +9,13 @@ namespace ExpenseTracker.Unit.Test.Domain.Expenses;
 public sealed class ExpenseValidationSpec
 {
     #region Cases
-    // Fixed Guids only: TheoryData is re-evaluated on every discovery/run,
-    // so Guid.NewGuid() here gave each run different test ids and VS Code
+    // Fixed IDs only: TheoryData is re-evaluated on every discovery/run,
+    // so 42 here gave each run different test ids and VS Code
     // reported these cases as skipped (discovered id != executed id).
-    public static TheoryData<Guid> ValidIdCases => new()
+    public static TheoryData<int> ValidIdCases => new()
     {
-        { Guid.Parse("11111111-1111-1111-1111-111111111111") },
-        { Guid.Parse("44444444-4444-4444-4444-444444444444") }
+        { 11111111 },
+        { 44444444 }
     };
 
     public static TheoryData<string?> InvalidDescriptionCases => new()
@@ -79,9 +79,9 @@ public sealed class ExpenseValidationSpec
 
     #region Tests
     [Fact]
-    public void ValidateId_EmptyGuid_ShouldReturnInvalidError()
+    public void ValidateId_EmptyId_ShouldReturnInvalidError()
     {
-        var result = ExpenseValidation.ValidateId(Guid.Empty);
+        var result = ExpenseValidation.ValidateId(0);
 
         result.IsError.Should().BeTrue();
         result.FirstError.Code.Should().Be(ExpenseError.Id.Invalid.Code);
@@ -90,7 +90,7 @@ public sealed class ExpenseValidationSpec
 
     [Theory]
     [MemberData(nameof(ValidIdCases))]
-    public void ValidateId_NonEmptyGuid_ShouldSucceed(Guid id)
+    public void ValidateId_NonEmptyId_ShouldSucceed(int id)
     {
         var result = ExpenseValidation.ValidateId(id);
 

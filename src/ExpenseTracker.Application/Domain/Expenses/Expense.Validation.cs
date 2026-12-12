@@ -5,9 +5,9 @@ namespace ExpenseTracker.Application.Domain.Expenses;
 public static class ExpenseValidation
 {
     #region Id
-    public static ErrorOr<Success> ValidateId(Guid id)
+    public static ErrorOr<Success> ValidateId(int id)
     {
-        if (id == Guid.Empty)
+        if (id <= 0)
         {
             return ExpenseError.Id.Invalid;
         }

@@ -10,9 +10,10 @@ public sealed class BudgetMethodSpec
     [Fact]
     public void Add_ShouldReturnBudget()
     {
-        var result = BudgetMethod.Add(2024, 6, 500m);
+        var result = BudgetMethod.Add(7, 2024, 6, 500m);
 
         result.IsError.Should().BeFalse();
+        result.Value.Id.Should().Be(7);
         result.Value.Year.Should().Be(2024);
         result.Value.Month.Should().Be(6);
         result.Value.Amount.Should().Be(500m);
@@ -23,9 +24,10 @@ public sealed class BudgetMethodSpec
     [Fact]
     public void Update_ShouldReturnBudget()
     {
-        var result = BudgetMethod.Update(2024, 6, 750.50m);
+        var result = BudgetMethod.Update(7, 2024, 6, 750.50m);
 
         result.IsError.Should().BeFalse();
+        result.Value.Id.Should().Be(7);
         result.Value.Year.Should().Be(2024);
         result.Value.Month.Should().Be(6);
         result.Value.Amount.Should().Be(750.50m);

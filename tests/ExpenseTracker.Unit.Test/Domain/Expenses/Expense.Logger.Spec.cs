@@ -8,7 +8,7 @@ namespace ExpenseTracker.Unit.Test.Domain.Expenses;
 
 public sealed class ExpenseLoggerSpec
 {
-    private static readonly Guid ExpenseId = Guid.Parse("88888888-8888-8888-8888-888888888888");
+    private static readonly int ExpenseId = 88888888;
 
     #region Tests
     [Fact]

@@ -9,7 +9,8 @@ public sealed record ExpenseFilter(
     int? Month = null,
     int? Year = null,
     int? Day = null,
-    string? Category = null)
+    string? Category = null,
+    int? BudgetId = null)
 {
     #region Properties
     public static ExpenseFilter All { get; } = new();
@@ -56,7 +57,8 @@ public sealed record ExpenseFilter(
              string.Equals(
                  expense.Category,
                  Category.Trim(),
-                 StringComparison.OrdinalIgnoreCase));
+                 StringComparison.OrdinalIgnoreCase)) &&
+            (BudgetId is null || expense.BudgetId == BudgetId);
 
         return matches;
     }

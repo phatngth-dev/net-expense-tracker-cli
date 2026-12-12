@@ -6,11 +6,12 @@ public static class ExpenseMethod
 {
     #region Add
     public static ErrorOr<Expense> Add(
-        Guid id,
+        int id,
         string description,
         decimal amount,
         DateTime date,
-        string category)
+        string category,
+        int? budgetId = null)
     {
         var now = DateTime.UtcNow;
         return new Expense
@@ -20,6 +21,7 @@ public static class ExpenseMethod
             Amount = amount,
             Date = date,
             Category = category,
+            BudgetId = budgetId,
             CreatedAt = now,
             UpdatedAt = now
         };
@@ -28,11 +30,12 @@ public static class ExpenseMethod
 
     #region Update
     public static ErrorOr<Expense> Update(
-        Guid id,
+        int id,
         string description,
         decimal amount,
         DateTime date,
-        string category)
+        string category,
+        int? budgetId = null)
     {
         var now = DateTime.UtcNow;
         return new Expense
@@ -42,6 +45,7 @@ public static class ExpenseMethod
             Amount = amount,
             Date = date,
             Category = category,
+            BudgetId = budgetId,
             CreatedAt = now,
             UpdatedAt = now
         };
@@ -49,7 +53,7 @@ public static class ExpenseMethod
     #endregion
 
     #region Delete
-    public static ErrorOr<Deleted> Delete(Guid id)
+    public static ErrorOr<Deleted> Delete(int id)
     {
         return Result.Deleted;
     }

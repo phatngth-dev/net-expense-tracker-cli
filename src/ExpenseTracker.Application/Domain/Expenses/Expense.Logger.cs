@@ -14,7 +14,7 @@ public static partial class ExpenseLogger
         Message = "Expense created successfully. ExpenseId: {ExpenseId}, Amount: {Amount}")]
     public static partial void LogExpenseCreationSuccess(
         this ILogger logger,
-        Guid expenseId,
+        int expenseId,
         decimal amount);
 
     [LoggerMessage(
@@ -33,7 +33,7 @@ public static partial class ExpenseLogger
         Message = "Expense updated successfully. ExpenseId: {ExpenseId}")]
     public static partial void LogExpenseUpdateSuccess(
         this ILogger logger,
-        Guid expenseId);
+        int expenseId);
 
     [LoggerMessage(
         EventId = 2004,
@@ -41,7 +41,7 @@ public static partial class ExpenseLogger
         Message = "Expense update failed. ExpenseId: {ExpenseId}, Errors: {Errors}")]
     public static partial void LogExpenseUpdateFailure(
         this ILogger logger,
-        Guid expenseId,
+        int expenseId,
         string errors);
 
     #endregion
@@ -52,7 +52,7 @@ public static partial class ExpenseLogger
         Message = "Expense deleted successfully. ExpenseId: {ExpenseId}")]
     public static partial void LogExpenseDeleteSuccess(
         this ILogger logger,
-        Guid expenseId);
+        int expenseId);
 
     [LoggerMessage(
         EventId = 2006,
@@ -60,7 +60,7 @@ public static partial class ExpenseLogger
         Message = "Expense delete failed. ExpenseId: {ExpenseId}, Errors: {Errors}")]
     public static partial void LogExpenseDeleteFailure(
         this ILogger logger,
-        Guid expenseId,
+        int expenseId,
         string errors);
 
     #endregion

@@ -8,6 +8,10 @@ public interface IBudgetRepository
     Task<ErrorOr<List<Budget>>> GetBudgetsAsync(
         CancellationToken cancellationToken = default);
 
+    Task<ErrorOr<Budget>> GetByIdAsync(
+        int id,
+        CancellationToken cancellationToken = default);
+
     Task<ErrorOr<Budget?>> FindBudgetAsync(
         int year,
         int month,

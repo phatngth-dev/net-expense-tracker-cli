@@ -33,14 +33,14 @@ public sealed class ExpenseErrorSpec
         { ExpenseError.Update.NoFieldsError, "At least one field must be provided." }
     };
 
-    private static readonly Guid RepositoryExpenseId = Guid.Parse("77777777-7777-7777-7777-777777777777");
+    private static readonly int RepositoryExpenseId = 77777777;
 
     public static TheoryData<Error, ErrorType, string, string> RepositoryErrorCases => new()
     {
         { ExpenseError.Repository.NotFound(RepositoryExpenseId), ErrorType.NotFound, "Expense.Repository.NotFound", $"Expense with ID {RepositoryExpenseId} was not found." },
         { ExpenseError.Repository.AlreadyExists(RepositoryExpenseId), ErrorType.Conflict, "Expense.Repository.AlreadyExists", $"Expense with ID {RepositoryExpenseId} already exists." },
-        { ExpenseError.Repository.NotFound(Guid.Empty), ErrorType.NotFound, "Expense.Repository.NotFound", $"Expense with ID {Guid.Empty} was not found." },
-        { ExpenseError.Repository.AlreadyExists(Guid.Empty), ErrorType.Conflict, "Expense.Repository.AlreadyExists", $"Expense with ID {Guid.Empty} already exists." }
+        { ExpenseError.Repository.NotFound(0), ErrorType.NotFound, "Expense.Repository.NotFound", $"Expense with ID {0} was not found." },
+        { ExpenseError.Repository.AlreadyExists(0), ErrorType.Conflict, "Expense.Repository.AlreadyExists", $"Expense with ID {0} already exists." }
     };
     #endregion
     #region Tests
@@ -67,9 +67,9 @@ public sealed class ExpenseErrorSpec
     [Theory]
     [MemberData(nameof(RepositoryErrorCases))]
     public void RepositoryError_ShouldHaveCorrectTypeAndDescription(
-        Error error, 
-        ErrorType expectedType, 
-        string expectedCode, 
+        Error error,
+        ErrorType expectedType,
+        string expectedCode,
         string expectedDescription)
     {
         error.Type.Should().Be(expectedType);

@@ -6,6 +6,17 @@ namespace ExpenseTracker.Application.Domain.Budgets;
 
 public static class BudgetValidation
 {
+    #region Id
+    public static ErrorOr<Success> ValidateId(int id)
+    {
+        if (id <= 0)
+        {
+            return BudgetError.Id.Invalid;
+        }
+        return Result.Success;
+    }
+    #endregion
+
     #region Amount
     public static ErrorOr<Success> ValidateAmount(decimal? amount)
     {

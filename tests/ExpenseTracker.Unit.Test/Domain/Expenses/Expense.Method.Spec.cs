@@ -6,7 +6,7 @@ namespace ExpenseTracker.Unit.Test.Domain.Expenses;
 
 public sealed class ExpenseMethodSpec
 {
-    private static readonly Guid ExpenseId = Guid.Parse("99999999-9999-9999-9999-999999999999");
+    private static readonly int ExpenseId = 99999999;
     private static readonly DateTime ExpenseDate = new(2024, 6, 15, 12, 30, 0);
 
     #region Tests

@@ -6,7 +6,7 @@ namespace ExpenseTracker.Unit.Test.Domain.Expenses;
 
 public sealed class ExpenseSpec
 {
-    private static readonly Guid Id = Guid.Parse("33333333-3333-3333-3333-333333333333");
+    private static readonly int Id = 33333333;
     private static readonly DateTime Date = new(2024, 6, 15, 12, 30, 0);
     private static readonly DateTime CreatedAt = new(2024, 6, 15, 13, 0, 0);
     private static readonly DateTime UpdatedAt = new(2024, 6, 16, 9, 0, 0);
@@ -42,7 +42,7 @@ public sealed class ExpenseSpec
     {
         var expense = new Expense();
 
-        expense.Id.Should().Be(Guid.Empty);
+        expense.Id.Should().Be(0);
         expense.Description.Should().Be(string.Empty);
         expense.Amount.Should().Be(0m);
         expense.Date.Should().Be(default(DateTime));
@@ -55,7 +55,7 @@ public sealed class ExpenseSpec
     public void Expense_Properties_ShouldBeSettable()
     {
         var expense = CreateExpense();
-        var newId = Guid.Parse("55555555-5555-5555-5555-555555555555");
+        var newId = 55555555;
         var newDate = new DateTime(2025, 1, 1);
         var newUpdatedAt = new DateTime(2025, 1, 2, 10, 0, 0);
 

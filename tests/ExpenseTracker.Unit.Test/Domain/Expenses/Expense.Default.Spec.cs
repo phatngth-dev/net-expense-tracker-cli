@@ -55,7 +55,7 @@ public sealed class ExpenseDefaultSpec
     [Fact]
     public void ExpenseCreatedFromDefaults_ShouldHaveDefaultValues()
     {
-        var id = Guid.Parse("66666666-6666-6666-6666-666666666666");
+        var id = 66666666;
         var date = new DateTime(2024, 6, 15);
 
         var expense = new Expense
@@ -77,7 +77,7 @@ public sealed class ExpenseDefaultSpec
     {
         var expense = new Expense
         {
-            Id = Guid.Parse("66666666-6666-6666-6666-666666666666"),
+            Id = 66666666,
             Description = ExpenseDefault.Description.Default,
             Amount = ExpenseDefault.Amount.Default,
             Date = new DateTime(2024, 6, 15),

@@ -7,7 +7,7 @@ namespace ExpenseTracker.Unit.Test.Domain.Expenses;
 
 public sealed class ExpenseModelSpec
 {
-    private static readonly Guid ExpenseId = Guid.Parse("22222222-2222-2222-2222-222222222222");
+    private static readonly int ExpenseId = 22222222;
     private static readonly DateTime ExpenseDate = new(2024, 6, 15, 12, 30, 0);
 
     private static Expense CreateExpense(

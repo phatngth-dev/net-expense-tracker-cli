@@ -62,11 +62,11 @@ public static class ExpenseError
     #region Repository
     public static class Repository
     {
-        public static Error NotFound(Guid id) => Error.NotFound(
+        public static Error NotFound(int id) => Error.NotFound(
             code: "Expense.Repository.NotFound",
             description: $"Expense with ID {id} was not found.");
 
-        public static Error AlreadyExists(Guid id) => Error.Conflict(
+        public static Error AlreadyExists(int id) => Error.Conflict(
             code: "Expense.Repository.AlreadyExists",
             description: $"Expense with ID {id} already exists.");
     }

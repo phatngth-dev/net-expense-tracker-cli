@@ -10,7 +10,7 @@ public interface IExpenseRepository
         CancellationToken cancellationToken = default);
 
     Task<ErrorOr<Expense>> GetByIdAsync(
-        Guid id,
+        int id,
         CancellationToken cancellationToken = default);
 
     Task<ErrorOr<Expense>> AddAsync(
@@ -21,8 +21,13 @@ public interface IExpenseRepository
         Expense expense,
         CancellationToken cancellationToken = default);
 
+    Task<ErrorOr<Updated>> UpdateCategoryNameAsync(
+        string oldName,
+        string newName,
+        CancellationToken cancellationToken = default);
+
     Task<ErrorOr<Deleted>> DeleteAsync(
-        Guid id,
+        int id,
         CancellationToken cancellationToken = default);
     #endregion
 }
