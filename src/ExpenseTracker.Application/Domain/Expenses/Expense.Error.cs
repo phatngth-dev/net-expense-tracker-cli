@@ -42,25 +42,6 @@ public static class ExpenseError
             code: "Expense.Category.Length",
             description: $"Expense category must be between {ExpenseConstraint.Category.Length.Min} and {ExpenseConstraint.Category.Length.Max} characters.");
     }
-    public static class Date
-    {
-        public static readonly Error EmptyError = Error.Validation(
-            code: "Expense.Date.Empty",
-            description: "Expense date cannot be empty.");
-
-        public static readonly Error InvalidMonth = Error.Validation(
-            code: "Expense.Date.Month.Invalid",
-            description: $"Expense month must be between {ExpenseConstraint.Date.Month.Min} and {ExpenseConstraint.Date.Month.Max}.");
-
-        public static readonly Error InvalidYear = Error.Validation(
-            code: "Expense.Date.Year.Invalid",
-            description: $"Expense year must be between {ExpenseConstraint.Date.Year.Min} and {ExpenseConstraint.Date.Year.Max}.");
-
-        public static readonly Error InvalidDay = Error.Validation(
-            code: "Expense.Date.Day.Invalid",
-            description: $"Expense day must be between {ExpenseConstraint.Date.Day.Min} and {ExpenseConstraint.Date.Day.Max}.");
-
-    }
     public static class Update
     {
         public static readonly Error NoFieldsError = Error.Validation(
@@ -70,11 +51,11 @@ public static class ExpenseError
 
     public static class Repository
     {
-        public static Error NotFound(int id) => Error.NotFound(
+        public static Error NotFound(Guid id) => Error.NotFound(
             code: "Expense.Repository.NotFound",
             description: $"Expense with ID {id} was not found.");
 
-        public static Error AlreadyExists(int id) => Error.Conflict(
+        public static Error AlreadyExists(Guid id) => Error.Conflict(
             code: "Expense.Repository.AlreadyExists",
             description: $"Expense with ID {id} already exists.");
     }

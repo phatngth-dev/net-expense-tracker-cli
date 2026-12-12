@@ -75,11 +75,6 @@ public sealed class ExpenseValidationSpec
         { " " + new string('a', ExpenseConstraint.Category.Length.Max) + " " }
     };
 
-    public static TheoryData<DateOnly?> ValidDateCases => new()
-    {
-        { new DateOnly(2024, 1, 15) },
-        { DateOnly.MaxValue }
-    };
     #endregion
 
     #region Tests
@@ -196,33 +191,6 @@ public sealed class ExpenseValidationSpec
     {
         // Null does not match the length pattern, so it falls through to success.
         var result = ExpenseValidation.ValidateCategory(null);
-
-        result.IsError.Should().BeFalse();
-    }
-
-    [Fact]
-    public void ValidateDate_DefaultDate_ShouldReturnEmptyError()
-    {
-        var result = ExpenseValidation.ValidateDate(default(DateOnly));
-
-        result.IsError.Should().BeTrue();
-        result.FirstError.Code.Should().Be(ExpenseError.Date.EmptyError.Code);
-    }
-
-    [Theory]
-    [MemberData(nameof(ValidDateCases))]
-    public void ValidateDate_ValidDate_ShouldSucceed(DateOnly? date)
-    {
-        var result = ExpenseValidation.ValidateDate(date);
-
-        result.IsError.Should().BeFalse();
-    }
-
-    [Fact]
-    public void ValidateDate_Null_ShouldSucceed()
-    {
-        // Null does not match the default-value pattern, so it falls through to success.
-        var result = ExpenseValidation.ValidateDate(null);
 
         result.IsError.Should().BeFalse();
     }

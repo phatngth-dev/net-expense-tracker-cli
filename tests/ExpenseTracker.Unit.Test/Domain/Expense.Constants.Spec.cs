@@ -17,21 +17,6 @@ public sealed class ExpenseConstantsSpec
 
         ExpenseConstraint.Category.Length.Min.Should().Be(1);
         ExpenseConstraint.Category.Length.Max.Should().Be(50);
-
-        ExpenseConstraint.Date.Year.Min.Should().Be(1);
-        ExpenseConstraint.Date.Year.Max.Should().Be(9999);
-        ExpenseConstraint.Date.Month.Min.Should().Be(1);
-        ExpenseConstraint.Date.Month.Max.Should().Be(12);
-        ExpenseConstraint.Date.Day.Min.Should().Be(1);
-        ExpenseConstraint.Date.Day.Max.Should().Be(31);
-    }
-
-    [Fact]
-    public void Default_ShouldHaveExpectedValues()
-    {
-        ExpenseDefault.Description.Default.Should().Be("No description");
-        ExpenseDefault.Amount.Default.Should().Be(0.01m);
-        ExpenseDefault.Category.Default.Should().Be("Uncategorized");
     }
 
     [Fact]

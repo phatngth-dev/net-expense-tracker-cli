@@ -1,3 +1,5 @@
+namespace ExpenseTracker.Application.Domain.Expenses;
+
 public static class ExpenseDefault
 {
     public static class Description

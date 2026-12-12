@@ -56,11 +56,13 @@ dotnet test net-expense-tracker-cli.slnx
 ```
 
 Tests use xUnit v3 on the Microsoft Testing Platform (configured in
-`global.json`). `ExpenseTracker.Unit.Test` contains 120 test cases covering
-the expense domain: error codes and descriptions, field validation
-(ID, description, amount, category, date), `ExpenseFilter` matching and
-date-criteria validation, the `Expense` model, and the
-constraint/default/message constants; the CLI and
+`global.json`). `ExpenseTracker.Unit.Test` contains 214 test cases covering
+the expense, budget, and shared calendar (`Domain/Common`) domains: error codes and descriptions, field
+validation (expense ID, description, amount, category; budget amount;
+shared year/month/day/date), `ExpenseFilter` matching and date-criteria validation,
+the `Expense` and `Budget` models (including `BudgetStatus.Evaluate`
+spent-vs-budget checks), the
+constraint/default/message constants, and the logging extensions; the CLI and
 integration test projects contain no tests yet and report
 `Zero tests ran` individually.
 

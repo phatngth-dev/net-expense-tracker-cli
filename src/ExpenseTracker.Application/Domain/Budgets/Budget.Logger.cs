@@ -1,0 +1,87 @@
+using System.Diagnostics.CodeAnalysis;
+
+using Microsoft.Extensions.Logging;
+
+namespace ExpenseTracker.Application.Domain.Budgets;
+
+[ExcludeFromCodeCoverage]
+public static partial class BudgetLogger
+{
+    [LoggerMessage(
+        EventId = 3001,
+        Level = LogLevel.Information,
+        Message = "Budget set successfully. Year: {Year}, Month: {Month}, Amount: {Amount}")]
+    public static partial void LogBudgetSetSuccess(
+        this ILogger logger,
+        int year,
+        int month,
+        decimal amount);
+
+    [LoggerMessage(
+        EventId = 3002,
+        Level = LogLevel.Warning,
+        Message = "Budget set failed. Year: {Year}, Month: {Month}, Errors: {Errors}")]
+    public static partial void LogBudgetSetFailure(
+        this ILogger logger,
+        int year,
+        int month,
+        string errors);
+
+    [LoggerMessage(
+        EventId = 3003,
+        Level = LogLevel.Information,
+        Message = "Budget deleted successfully. Year: {Year}, Month: {Month}")]
+    public static partial void LogBudgetDeleteSuccess(
+        this ILogger logger,
+        int year,
+        int month);
+
+    [LoggerMessage(
+        EventId = 3004,
+        Level = LogLevel.Warning,
+        Message = "Budget delete failed. Year: {Year}, Month: {Month}, Errors: {Errors}")]
+    public static partial void LogBudgetDeleteFailure(
+        this ILogger logger,
+        int year,
+        int month,
+        string errors);
+
+    [LoggerMessage(
+        EventId = 3005,
+        Level = LogLevel.Information,
+        Message = "Budget list retrieved successfully. Count: {Count}")]
+    public static partial void LogBudgetListSuccess(
+        this ILogger logger,
+        int count);
+
+    [LoggerMessage(
+        EventId = 3006,
+        Level = LogLevel.Warning,
+        Message = "Budget list retrieval failed. Errors: {Errors}")]
+    public static partial void LogBudgetListFailure(
+        this ILogger logger,
+        string errors);
+
+    [LoggerMessage(
+        EventId = 3007,
+        Level = LogLevel.Information,
+        Message = "Budget status calculated. Year: {Year}, Month: {Month}, Amount: {Amount}, SpentAmount: {SpentAmount}, Remaining: {Remaining}, BudgetExceeded: {BudgetExceeded}")]
+    public static partial void LogBudgetStatusSuccess(
+        this ILogger logger,
+        int year,
+        int month,
+        decimal amount,
+        decimal spentAmount,
+        decimal remaining,
+        bool budgetExceeded);
+
+    [LoggerMessage(
+        EventId = 3008,
+        Level = LogLevel.Warning,
+        Message = "Budget status failed. Year: {Year}, Month: {Month}, Errors: {Errors}")]
+    public static partial void LogBudgetStatusFailure(
+        this ILogger logger,
+        int year,
+        int month,
+        string errors);
+}

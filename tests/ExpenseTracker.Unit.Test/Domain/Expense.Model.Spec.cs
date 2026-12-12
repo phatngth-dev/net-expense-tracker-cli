@@ -1,5 +1,6 @@
 using AwesomeAssertions;
 
+using ExpenseTracker.Application.Domain.Common;
 using ExpenseTracker.Application.Domain.Expenses;
 
 namespace ExpenseTracker.Unit.Test.Domain;
@@ -11,13 +12,19 @@ public sealed class ExpenseModelSpec
 
     private static Expense CreateExpense(
         DateTime? date = null,
-        string category = "Food") =>
-        new(ExpenseId, "Lunch", 12.30m, date ?? ExpenseDate, category);
+        string category = "Food") => new()
+        {
+            Id = ExpenseId,
+            Description = "Lunch",
+            Amount = 12.30m,
+            Date = date ?? ExpenseDate,
+            Category = category
+        };
 
     #region Cases
     public static TheoryData<int> InvalidMonthCases => new() { -1, 0, 13, 100 };
 
-    public static TheoryData<int> InvalidYearCases => new() { -1, 0, 1, 10000 };
+    public static TheoryData<int> InvalidYearCases => new() { -1, 0, 10000 };
 
     public static TheoryData<int> InvalidDayCases => new() { -1, 0, 32, 100 };
 
@@ -65,8 +72,7 @@ public sealed class ExpenseModelSpec
     }
 
     [Theory]
-    // Year must be > ExpenseConstraint.Date.Year.Min, so the lowest valid year is 2.
-    [InlineData(1, 2, 1)]
+    [InlineData(1, 1, 1)]
     [InlineData(12, 9999, 31)]
     [InlineData(2, 2024, 29)]
     public void Matches_ValidBoundaryCriteria_ShouldNotError(int month, int year, int day)
@@ -87,7 +93,7 @@ public sealed class ExpenseModelSpec
         var result = new ExpenseFilter(Month: month).Matches(CreateExpense());
 
         result.IsError.Should().BeTrue();
-        result.FirstError.Code.Should().Be(ExpenseError.Date.InvalidMonth.Code);
+        result.FirstError.Code.Should().Be(CalendarError.Month.Invalid.Code);
     }
 
     [Theory]
@@ -97,7 +103,7 @@ public sealed class ExpenseModelSpec
         var result = new ExpenseFilter(Year: year).Matches(CreateExpense());
 
         result.IsError.Should().BeTrue();
-        result.FirstError.Code.Should().Be(ExpenseError.Date.InvalidYear.Code);
+        result.FirstError.Code.Should().Be(CalendarError.Year.Invalid.Code);
     }
 
     [Theory]
@@ -107,7 +113,7 @@ public sealed class ExpenseModelSpec
         var result = new ExpenseFilter(Day: day).Matches(CreateExpense());
 
         result.IsError.Should().BeTrue();
-        result.FirstError.Code.Should().Be(ExpenseError.Date.InvalidDay.Code);
+        result.FirstError.Code.Should().Be(CalendarError.Day.Invalid.Code);
     }
 
     [Fact]
@@ -116,7 +122,7 @@ public sealed class ExpenseModelSpec
         var result = new ExpenseFilter(Month: 13, Year: 0, Day: 0).Matches(CreateExpense());
 
         result.IsError.Should().BeTrue();
-        result.FirstError.Code.Should().Be(ExpenseError.Date.InvalidMonth.Code);
+        result.FirstError.Code.Should().Be(CalendarError.Month.Invalid.Code);
     }
 
     [Fact]
@@ -125,7 +131,7 @@ public sealed class ExpenseModelSpec
         var result = new ExpenseFilter(Month: 6, Year: 0, Day: 0).Matches(CreateExpense());
 
         result.IsError.Should().BeTrue();
-        result.FirstError.Code.Should().Be(ExpenseError.Date.InvalidYear.Code);
+        result.FirstError.Code.Should().Be(CalendarError.Year.Invalid.Code);
     }
 
     [Theory]

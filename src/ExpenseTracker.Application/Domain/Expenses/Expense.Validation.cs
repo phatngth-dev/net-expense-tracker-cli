@@ -48,15 +48,4 @@ public static class ExpenseValidation
         };
     }
 
-    public static ErrorOr<Success> ValidateDate(DateOnly? date)
-    {
-        return date switch
-        {
-            { } value when value == default =>
-                ExpenseError.Date.EmptyError,
-            _ => Result.Success
-        };
-    }
-
-
 }

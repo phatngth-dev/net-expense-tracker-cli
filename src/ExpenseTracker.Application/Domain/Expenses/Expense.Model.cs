@@ -1,5 +1,7 @@
 using ErrorOr;
 
+using ExpenseTracker.Application.Domain.Common;
+
 namespace ExpenseTracker.Application.Domain.Expenses;
 
 public sealed record ExpenseFilter(
@@ -12,12 +14,33 @@ public sealed record ExpenseFilter(
 
     public ErrorOr<bool> Matches(Expense expense)
     {
-        if (Month is < ExpenseConstraint.Date.Month.Min or > ExpenseConstraint.Date.Month.Max)
-            return ExpenseError.Date.InvalidMonth;
-        if (Year is <= ExpenseConstraint.Date.Year.Min or > ExpenseConstraint.Date.Year.Max)
-            return ExpenseError.Date.InvalidYear;
-        if (Day is < ExpenseConstraint.Date.Day.Min or > ExpenseConstraint.Date.Day.Max)
-            return ExpenseError.Date.InvalidDay;
+        // Null criteria mean "no filter", so only validate set values.
+        if (Month is not null)
+        {
+            var monthResult = CalendarValidation.ValidateMonth(Month);
+            if (monthResult.IsError)
+            {
+                return monthResult.Errors;
+            }
+        }
+
+        if (Year is not null)
+        {
+            var yearResult = CalendarValidation.ValidateYear(Year);
+            if (yearResult.IsError)
+            {
+                return yearResult.Errors;
+            }
+        }
+
+        if (Day is not null)
+        {
+            var dayResult = CalendarValidation.ValidateDay(Day);
+            if (dayResult.IsError)
+            {
+                return dayResult.Errors;
+            }
+        }
 
         var matches =
             (Month is null || expense.Date.Month == Month) &&

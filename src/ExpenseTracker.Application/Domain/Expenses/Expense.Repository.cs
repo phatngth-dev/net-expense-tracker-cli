@@ -9,7 +9,7 @@ public interface IExpenseRepository
         CancellationToken cancellationToken = default);
 
     Task<ErrorOr<Expense>> GetByIdAsync(
-        int id,
+        Guid id,
         CancellationToken cancellationToken = default);
 
     Task<ErrorOr<Expense>> AddAsync(
@@ -21,6 +21,6 @@ public interface IExpenseRepository
         CancellationToken cancellationToken = default);
 
     Task<ErrorOr<Deleted>> DeleteAsync(
-        int id,
+        Guid id,
         CancellationToken cancellationToken = default);
 }
