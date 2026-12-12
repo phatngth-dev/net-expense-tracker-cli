@@ -56,7 +56,7 @@ dotnet test net-expense-tracker-cli.slnx
 ```
 
 Tests use xUnit v3 on the Microsoft Testing Platform (configured in
-`global.json`). `ExpenseTracker.Unit.Test` contains 258 test cases covering
+`global.json`). `ExpenseTracker.Unit.Test` contains 330 test cases covering
 the expense, budget, and shared calendar (`Domain/Common`) domains: error codes and descriptions, field
 validation (expense ID, description, amount, category; budget amount;
 shared year/month/day/date), `ExpenseFilter` matching and date-criteria validation,
@@ -104,7 +104,7 @@ dotnet dotnet-coverage collect "dotnet test net-expense-tracker-cli.slnx"
   usings enabled
 - **CLI:** `System.CommandLine` 3.0.1 (referenced, not wired up yet)
 - **Application:** `Microsoft.Extensions.Hosting` 11.0.1, `ErrorOr` 2.1.1
-- **Tests:** xUnit v3 4.0.4, AwesomeAssertions 9.6.0,
+- **Tests:** xUnit v3 4.0.4, AwesomeAssertions 9.6.0, Moq 4.20.72,
   Microsoft.NET.Test.Sdk 18.13.0, Microsoft Testing Platform
 - **Coverage:** `dotnet-coverage` 18.12.0 (local tool)
 
