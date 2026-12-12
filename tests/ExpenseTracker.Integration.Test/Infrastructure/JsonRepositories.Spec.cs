@@ -2,6 +2,7 @@ using AwesomeAssertions;
 
 using ExpenseTracker.Application.Domain.Budgets;
 using ExpenseTracker.Application.Domain.Categories;
+using ExpenseTracker.Application.Domain.Common;
 using ExpenseTracker.Application.Domain.Expenses;
 using ExpenseTracker.Application.Infrastructure;
 using ExpenseTracker.Application.Infrastructure.Storages;
@@ -236,6 +237,109 @@ public sealed class JsonRepositoriesSpec : IDisposable
         var fetched = await repository.GetByIdAsync(ExpenseId);
         fetched.IsError.Should().BeFalse();
         fetched.Value.Amount.Should().Be(12.30m);
+    }
+
+    [Fact]
+    public async Task BudgetRepository_GetById_ShouldFindAndReportMissing()
+    {
+        await using var provider = CreateProvider();
+        var repository = provider.GetRequiredService<IBudgetRepository>();
+        (await repository.SetBudgetAsync(new Budget { Year = 2024, Month = 6, Amount = 500m }))
+            .IsError.Should().BeFalse();
+
+        var found = await repository.GetByIdAsync(1);
+        found.IsError.Should().BeFalse();
+        found.Value.Year.Should().Be(2024);
+        found.Value.Month.Should().Be(6);
+
+        var missing = await repository.GetByIdAsync(99);
+        missing.IsError.Should().BeTrue();
+        missing.FirstError.Code.Should().Be(BudgetError.Repository.NotFoundById(99).Code);
+    }
+
+    [Fact]
+    public async Task BudgetRepository_SetExplicitDuplicateId_ShouldReturnAlreadyExists()
+    {
+        await using var provider = CreateProvider();
+        var repository = provider.GetRequiredService<IBudgetRepository>();
+        (await repository.SetBudgetAsync(new Budget { Id = 5, Year = 2024, Month = 6, Amount = 500m }))
+            .IsError.Should().BeFalse();
+
+        var duplicatePeriod = await repository.SetBudgetAsync(
+            new Budget { Id = 6, Year = 2024, Month = 6, Amount = 600m });
+        duplicatePeriod.IsError.Should().BeTrue();
+        duplicatePeriod.FirstError.Code.Should().Be(BudgetError.Repository.AlreadyExists(5).Code);
+
+        var duplicateId = await repository.SetBudgetAsync(
+            new Budget { Id = 5, Year = 2024, Month = 7, Amount = 700m });
+        duplicateId.IsError.Should().BeTrue();
+        duplicateId.FirstError.Code.Should().Be(BudgetError.Repository.AlreadyExists(5).Code);
+    }
+
+    [Fact]
+    public async Task CategoryRepository_UpdateDuplicateName_ShouldReturnAlreadyExists()
+    {
+        await using var provider = CreateProvider();
+        var repository = provider.GetRequiredService<ICategoryRepository>();
+        (await repository.AddAsync(new Category
+        {
+            Id = CategoryId, Name = "Food",
+            CreatedAt = new DateTime(2024, 6, 1), UpdatedAt = new DateTime(2024, 6, 1)
+        })).IsError.Should().BeFalse();
+        var travelId = 2;
+        (await repository.AddAsync(new Category
+        {
+            Id = travelId, Name = "Travel",
+            CreatedAt = new DateTime(2024, 6, 1), UpdatedAt = new DateTime(2024, 6, 1)
+        })).IsError.Should().BeFalse();
+
+        var duplicate = await repository.UpdateAsync(new Category
+        {
+            Id = travelId, Name = "food",
+            CreatedAt = new DateTime(2024, 6, 1), UpdatedAt = new DateTime(2024, 6, 2)
+        });
+
+        duplicate.IsError.Should().BeTrue();
+        duplicate.FirstError.Code.Should().Be(CategoryError.Repository.AlreadyExists(CategoryId).Code);
+    }
+
+    [Fact]
+    public async Task CategoryRepository_DeleteMissing_ShouldReturnNotFound()
+    {
+        await using var provider = CreateProvider();
+        var repository = provider.GetRequiredService<ICategoryRepository>();
+
+        var result = await repository.DeleteAsync(99);
+
+        result.IsError.Should().BeTrue();
+        result.FirstError.Code.Should().Be(CategoryError.Repository.NotFound(99).Code);
+    }
+
+    [Fact]
+    public async Task ExpenseRepository_AddNegativeId_ShouldReturnInvalidError()
+    {
+        await using var provider = CreateProvider();
+        var repository = provider.GetRequiredService<IExpenseRepository>();
+        var expense = CreateExpense();
+        expense.Id = -1;
+
+        var result = await repository.AddAsync(expense);
+
+        result.IsError.Should().BeTrue();
+        result.FirstError.Code.Should().Be(ExpenseError.Id.Invalid.Code);
+    }
+
+    [Fact]
+    public async Task ExpenseRepository_GetAllInvalidFilter_ShouldReturnFilterError()
+    {
+        await using var provider = CreateProvider();
+        var repository = provider.GetRequiredService<IExpenseRepository>();
+        (await repository.AddAsync(CreateExpense())).IsError.Should().BeFalse();
+
+        var result = await repository.GetAllAsync(new ExpenseFilter(Month: 13));
+
+        result.IsError.Should().BeTrue();
+        result.FirstError.Code.Should().Be(CalendarError.Month.Invalid.Code);
     }
     #endregion
 }

@@ -354,6 +354,44 @@ public sealed class UpdateExpenseSpec
         updatedExpense!.BudgetId.Should().Be(7);
         VerifyUpdateCalled(repository, Times.Once());
     }
+
+    [Fact]
+    public async Task HandleAsync_ExplicitBudgetIdPeriodMismatch_ShouldReturnMismatchWithoutUpdating()
+    {
+        var budgetRepository = new Mock<IBudgetRepository>();
+        budgetRepository.Setup(r => r.GetByIdAsync(7, It.IsAny<CancellationToken>()))
+            .ReturnsAsync((ErrorOr<Budget>)new Budget { Id = 7, Year = 2024, Month = 7, Amount = 500m });
+        var repository = CreateRepositoryWithExisting(CreateExisting());
+        var handler = CreateHandler(repository, budgetRepository: budgetRepository);
+        var request = new UpdateExpense.Request { Id = ExpenseId, BudgetId = 7 };
+
+        var result = await handler.HandleAsync(request);
+
+        result.IsError.Should().BeTrue();
+        result.FirstError.Code.Should().Be(BudgetError.Period.Mismatch.Code);
+        VerifyUpdateCalled(repository, Times.Never());
+    }
+
+
+    [Fact]
+    public async Task HandleAsync_ExistingBudgetStillMatchingPeriod_ShouldKeepAssignment()
+    {
+        var existing = CreateExisting();
+        existing.BudgetId = 7;
+        var budgetRepository = new Mock<IBudgetRepository>();
+        budgetRepository.Setup(r => r.GetByIdAsync(7, It.IsAny<CancellationToken>()))
+            .ReturnsAsync((ErrorOr<Budget>)new Budget { Id = 7, Year = 2024, Month = 6, Amount = 500m });
+        Expense? updatedExpense = null;
+        var repository = CreateRepositoryWithExisting(existing, expense => updatedExpense = expense);
+        var handler = CreateHandler(repository, budgetRepository: budgetRepository);
+        var request = new UpdateExpense.Request { Id = ExpenseId, Description = "Dinner" };
+
+        var result = await handler.HandleAsync(request);
+
+        result.IsError.Should().BeFalse();
+        updatedExpense!.BudgetId.Should().Be(7);
+        VerifyUpdateCalled(repository, Times.Once());
+    }
     #endregion
 
     private sealed class CapturingLogger<T> : ILogger<T>

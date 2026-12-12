@@ -88,10 +88,13 @@ public sealed class ExportExpensesSpec : IDisposable
         return repository;
     }
 
-    private static Mock<IExpenseRepository> CreateRepositoryWithExpenses(List<Expense> expenses)
+    private static Mock<IExpenseRepository> CreateRepositoryWithExpenses(
+        List<Expense> expenses,
+        Action<ExpenseFilter>? onGetAll = null)
     {
         var repository = new Mock<IExpenseRepository>();
         repository.Setup(r => r.GetAllAsync(It.IsAny<ExpenseFilter>(), It.IsAny<CancellationToken>()))
+            .Callback<ExpenseFilter, CancellationToken>((filter, _) => onGetAll?.Invoke(filter))
             .ReturnsAsync((ErrorOr<List<Expense>>)expenses);
         return repository;
     }
@@ -288,6 +291,47 @@ public sealed class ExportExpensesSpec : IDisposable
         logger.Messages.Should().ContainSingle()
             .Which.Should().Contain("Expense export failed")
             .And.Contain(CalendarError.Month.Invalid.Code);
+    }
+
+    [Fact]
+    public async Task HandleAsync_CategoryId_ShouldFilterByResolvedCategoryName()
+    {
+        ExpenseFilter? capturedFilter = null;
+        var categoryRepository = new Mock<ICategoryRepository>();
+        categoryRepository.Setup(r => r.GetByIdAsync(7, It.IsAny<CancellationToken>()))
+            .ReturnsAsync((ErrorOr<Category>)new Category { Id = 7, Name = "Food" });
+        var repository = CreateRepositoryWithExpenses(
+            [CreateExpense()],
+            filter => capturedFilter = filter);
+        var handler = CreateHandler(repository, categoryRepository);
+        var output = OutputPath("expenses.csv");
+        var request = new ExportExpenses.Request(CategoryId: 7, Output: output);
+
+        var result = await handler.HandleAsync(request);
+
+        result.IsError.Should().BeFalse();
+        capturedFilter.Should().NotBeNull();
+        capturedFilter!.Category.Should().Be("Food");
+    }
+
+    [Fact]
+    public async Task HandleAsync_BudgetId_ShouldFilterByAssignedBudget()
+    {
+        ExpenseFilter? capturedFilter = null;
+        var budgetRepository = new Mock<IBudgetRepository>();
+        budgetRepository.Setup(r => r.GetByIdAsync(7, It.IsAny<CancellationToken>()))
+            .ReturnsAsync((ErrorOr<Budget>)new Budget { Id = 7, Year = 2024, Month = 6, Amount = 500m });
+        var repository = CreateRepositoryWithExpenses(
+            [CreateExpense()],
+            filter => capturedFilter = filter);
+        var handler = CreateHandler(repository, budgetRepository: budgetRepository);
+        var output = OutputPath("expenses.csv");
+        var request = new ExportExpenses.Request(BudgetId: 7, Output: output);
+
+        var result = await handler.HandleAsync(request);
+
+        result.IsError.Should().BeFalse();
+        capturedFilter!.BudgetId.Should().Be(7);
     }
     #endregion
 

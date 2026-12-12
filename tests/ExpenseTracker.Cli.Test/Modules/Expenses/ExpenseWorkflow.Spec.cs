@@ -145,5 +145,17 @@ public sealed class ExpenseWorkflowSpec : CliWorkflowTestBase
         unknownExit.Should().Be(1);
         unknownError.Should().Contain("Category.Repository.NotFound");
     }
+
+    [Fact]
+    public async Task ExportInvalidFormatAndMode_ShouldReturnUsageExitCode()
+    {
+        var (formatExit, _, formatError) = await RunCliAsync("export", "--format", "yaml");
+        formatExit.Should().Be(2);
+        formatError.Should().Contain("[USAGE] Invalid --format 'yaml'");
+
+        var (modeExit, _, modeError) = await RunCliAsync("export", "--mode", "many");
+        modeExit.Should().Be(2);
+        modeError.Should().Contain("[USAGE] Invalid --mode 'many'");
+    }
     #endregion
 }

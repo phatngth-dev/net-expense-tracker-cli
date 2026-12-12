@@ -78,5 +78,14 @@ public sealed class CategoryWorkflowSpec : CliWorkflowTestBase
         output.Should().Contain("Food: 12.30 (1)");
         output.Should().Contain("Travel: 0.00 (0)");
     }
+
+    [Fact]
+    public async Task ListEmpty_ShouldReportNoCategoriesFound()
+    {
+        var (exit, output, _) = await RunCliAsync("category", "list");
+
+        exit.Should().Be(0);
+        output.Should().Contain("No categories found.");
+    }
     #endregion
 }

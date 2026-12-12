@@ -56,5 +56,14 @@ public sealed class BudgetWorkflowSpec : CliWorkflowTestBase
         exit.Should().Be(0);
         output.Should().Contain($"Set budget {DateTime.Today.Year}-06: 10.00");
     }
+
+    [Fact]
+    public async Task ListInvalidYear_ShouldFailWithValidationError()
+    {
+        var (exit, _, error) = await RunCliAsync("budget", "list", "--year", "0");
+
+        exit.Should().Be(1);
+        error.Should().Contain("Calendar.Year.Invalid");
+    }
     #endregion
 }

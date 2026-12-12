@@ -10,6 +10,10 @@ namespace ExpenseTracker.Unit.Test.Domain.Budgets;
 public sealed class BudgetValidationSpec
 {
     #region Cases
+    public static TheoryData<int> InvalidIdCases => new() { 0, -1 };
+
+    public static TheoryData<int> ValidIdCases => new() { 1, 42 };
+
     public static TheoryData<decimal?, Error> InvalidAmountCases => new()
     {
         { null, BudgetError.Amount.EmptyError },
@@ -34,6 +38,7 @@ public sealed class BudgetValidationSpec
         { 999999.99m },
         { BudgetConstraint.Amount.Max }
     };
+
     #endregion
 
     #region Tests
@@ -100,6 +105,25 @@ public sealed class BudgetValidationSpec
 
         result.IsError.Should().BeTrue();
         result.FirstError.Code.Should().Be(BudgetError.Amount.DecimalPlacesError.Code);
+    }
+
+    [Theory]
+    [MemberData(nameof(InvalidIdCases))]
+    public void ValidateId_InvalidId_ShouldReturnInvalidError(int id)
+    {
+        var result = BudgetValidation.ValidateId(id);
+
+        result.IsError.Should().BeTrue();
+        result.FirstError.Code.Should().Be(BudgetError.Id.Invalid.Code);
+    }
+
+    [Theory]
+    [MemberData(nameof(ValidIdCases))]
+    public void ValidateId_ValidId_ShouldSucceed(int id)
+    {
+        var result = BudgetValidation.ValidateId(id);
+
+        result.IsError.Should().BeFalse();
     }
     #endregion
 }

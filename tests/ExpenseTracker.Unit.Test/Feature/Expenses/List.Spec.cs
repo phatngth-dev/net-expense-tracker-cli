@@ -217,6 +217,25 @@ public sealed class ListExpensesSpec
         capturedFilter.Should().NotBeNull();
         capturedFilter!.Category.Should().Be("Food");
     }
+
+    [Fact]
+    public async Task HandleAsync_BudgetId_ShouldFilterByAssignedBudget()
+    {
+        ExpenseFilter? capturedFilter = null;
+        var budgetRepository = new Mock<IBudgetRepository>();
+        budgetRepository.Setup(r => r.GetByIdAsync(7, It.IsAny<CancellationToken>()))
+            .ReturnsAsync((ErrorOr<Budget>)new Budget { Id = 7, Year = 2024, Month = 6, Amount = 500m });
+        var repository = CreateRepositoryWithExpenses(
+            [CreateExpense()],
+            filter => capturedFilter = filter);
+        var handler = CreateHandler(repository, budgetRepository: budgetRepository);
+        var request = new ListExpenses.Request(BudgetId: 7);
+
+        var result = await handler.HandleAsync(request);
+
+        result.IsError.Should().BeFalse();
+        capturedFilter!.BudgetId.Should().Be(7);
+    }
     #endregion
 
     private sealed class CapturingLogger<T> : ILogger<T>

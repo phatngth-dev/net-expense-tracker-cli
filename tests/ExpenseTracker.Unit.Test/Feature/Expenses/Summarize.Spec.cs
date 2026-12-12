@@ -338,6 +338,64 @@ public sealed class SummarizeExpensesSpec
             Times.Once());
     }
 
+
+    [Fact]
+    public async Task HandleAsync_CategoryId_ShouldFilterByResolvedCategoryName()
+    {
+        ExpenseFilter? capturedFilter = null;
+        var categoryRepository = new Mock<ICategoryRepository>();
+        categoryRepository.Setup(r => r.GetByIdAsync(7, It.IsAny<CancellationToken>()))
+            .ReturnsAsync((ErrorOr<Category>)new Category { Id = 7, Name = "Food" });
+        var repository = CreateRepositoryWithExpenses(
+            [CreateExpense("Food", 10m)],
+            filter => capturedFilter = filter);
+        var handler = CreateHandler(repository, categoryRepository: categoryRepository);
+        var request = new SummarizeExpenses.Request(CategoryId: 7);
+
+        var result = await handler.HandleAsync(request);
+
+        result.IsError.Should().BeFalse();
+        capturedFilter.Should().NotBeNull();
+        capturedFilter!.Category.Should().Be("Food");
+    }
+
+    [Fact]
+    public async Task HandleAsync_CategoryIdNameMismatch_ShouldReturnNotFoundWithoutFetching()
+    {
+        var categoryRepository = new Mock<ICategoryRepository>();
+        categoryRepository.Setup(r => r.GetByIdAsync(7, It.IsAny<CancellationToken>()))
+            .ReturnsAsync((ErrorOr<Category>)new Category { Id = 7, Name = "Food" });
+        var repository = CreateRepositoryWithExpenses([]);
+        var handler = CreateHandler(repository, categoryRepository: categoryRepository);
+        var request = new SummarizeExpenses.Request(Category: "Travel", CategoryId: 7);
+
+        var result = await handler.HandleAsync(request);
+
+        result.IsError.Should().BeTrue();
+        result.FirstError.Code.Should().Be(CategoryError.Name.NotFound("Travel").Code);
+        VerifyGetAllCalled(repository, Times.Never());
+    }
+
+    [Fact]
+    public async Task HandleAsync_BudgetId_ShouldUseAssignedBudget()
+    {
+        ExpenseFilter? capturedFilter = null;
+        var budgetRepository = new Mock<IBudgetRepository>();
+        budgetRepository.Setup(r => r.GetByIdAsync(7, It.IsAny<CancellationToken>()))
+            .ReturnsAsync((ErrorOr<Budget>)new Budget { Id = 7, Year = 2024, Month = 6, Amount = 500m });
+        var repository = CreateRepositoryWithExpenses(
+            [CreateExpense("Food", 10m)],
+            filter => capturedFilter = filter);
+        var handler = CreateHandler(repository, budgetRepository);
+        var request = new SummarizeExpenses.Request(BudgetId: 7);
+
+        var result = await handler.HandleAsync(request);
+
+        result.IsError.Should().BeFalse();
+        result.Value.Budget!.Id.Should().Be(7);
+        result.Value.Remaining.Should().Be(490m);
+        capturedFilter!.BudgetId.Should().Be(7);
+    }
     #endregion
 
     private sealed class CapturingLogger<T> : ILogger<T>
