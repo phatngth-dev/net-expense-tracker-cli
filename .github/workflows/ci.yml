@@ -71,7 +71,7 @@ jobs:
       - name: Build
         run: make build
 
-      - name: Test with coverage (90% line / 75% branch gate)
+      - name: Test with coverage (90% line / 80% branch gate)
         run: make coverage
 
       - name: Upload coverage report
