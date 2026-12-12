@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Releases - Expense Tracker CLI</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <nav>
+      <a href="index.html">Manual</a>
+      <a href="getting-started.html">Getting started</a>
+      <a href="commands.html">Commands</a>
+      <a href="storage.html">Data, budgets &amp; export</a>
+      <a href="architecture.html">Architecture</a>
+      <a href="development.html">Development</a>
+      <a href="releases.html" aria-current="page">Releases</a>
+      <a href="changelog.html">Changelog</a>
+    </nav>
+  </header>
+  <main>
+    <h1>Releases</h1>
+
+    <h2>Assets</h2>
+    <p>Each GitHub release ships self-contained single-file binaries (no .NET runtime required) plus a
+    <code>SHA256SUMS</code> file:</p>
+    <table>
+      <thead><tr><th>Asset</th><th>Platform</th></tr></thead>
+      <tbody>
+        <tr><td><code>expense-cli-&lt;version&gt;-linux-x64.tar.gz</code></td><td>Linux x64</td></tr>
+        <tr><td><code>expense-cli-&lt;version&gt;-osx-arm64.tar.gz</code></td><td>macOS (Apple silicon)</td></tr>
+        <tr><td><code>expense-cli-&lt;version&gt;-win-x64.zip</code></td><td>Windows x64 (<code>expense-cli.exe</code>)</td></tr>
+        <tr><td><code>SHA256SUMS</code></td><td>SHA-256 checksums for every archive</td></tr>
+      </tbody>
+    </table>
+
+    <h2>Verify a download</h2>
+    <pre><code>sha256sum --check SHA256SUMS        # Linux
+shasum -a 256 -c SHA256SUMS         # macOS</code></pre>
+
+    <h2>Creating a release</h2>
+    <p>Push a semantic-version tag, or dispatch the <code>Release</code> workflow with a version input:</p>
+    <pre><code>git tag v1.2.0
+git push origin v1.2.0</code></pre>
+    <p>The workflow verifies the build (<code>make restore/build/test</code>), publishes the three binaries
+    (<code>make publish RID=… VERSION=…</code>), generates checksums, and creates the GitHub release with
+    auto-generated notes grouped from Conventional Commit <a href="https://github.com/phatngth-dev/net-expense-tracker-cli/blob/main/.github/release.yml">label categories</a>.</p>
+
+    <h2>Changelog automation</h2>
+    <p>On every tag, the release workflow also runs <code>make changelog VERSION=&lt;version&gt;</code> (the
+    <code>scripts/update-changelog.cs</code> file-based app), which folds the Conventional Commits since the
+    previous tag into a new <code>## [&lt;version&gt;]</code> section in <code>CHANGELOG.md</code> and regenerates the
+    manual's <a href="changelog.html">changelog page</a>. It then commits both files to <code>main</code> as
+    <code>chore(release): add changelog for v&lt;version&gt;</code> and dispatches the Pages workflow so the live
+    manual updates in the same run. Preview a section locally with:</p>
+    <pre><code>dotnet run scripts/update-changelog.cs -- --version 1.2.0 --dry-run</code></pre>
+  </main>
+  <footer>expense-cli manual · <a href="https://github.com/phatngth-dev/net-expense-tracker-cli">source on GitHub</a></footer>
+</body>
+</html>

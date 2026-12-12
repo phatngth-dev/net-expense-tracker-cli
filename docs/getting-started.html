@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Getting started - Expense Tracker CLI</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <nav>
+      <a href="index.html">Manual</a>
+      <a href="getting-started.html" aria-current="page">Getting started</a>
+      <a href="commands.html">Commands</a>
+      <a href="storage.html">Data, budgets &amp; export</a>
+      <a href="architecture.html">Architecture</a>
+      <a href="development.html">Development</a>
+      <a href="releases.html">Releases</a>
+      <a href="changelog.html">Changelog</a>
+    </nav>
+  </header>
+  <main>
+    <h1>Getting started</h1>
+
+    <h2>Requirements</h2>
+    <ul>
+      <li><a href="https://dotnet.microsoft.com/">.NET 11 SDK</a> (pinned to <code>11.0.100</code> in <code>global.json</code>) — only needed to build from source.</li>
+      <li>GNU Make and Bash for the <code>make</code> task-runner targets (Git Bash on Windows).</li>
+    </ul>
+
+    <h2>Install</h2>
+    <p>Download a self-contained single-file binary for Linux, macOS or Windows from the
+    <a href="https://github.com/phatngth-dev/net-expense-tracker-cli/releases">releases page</a>,
+    extract the archive and run <code>expense-cli</code>. See <a href="releases.html">Releases</a> for assets and checksum verification.</p>
+    <p>The project is distributed as source and release binaries only. It is <strong>not published to NuGet.org or GitHub Packages</strong>.</p>
+
+    <h2>Build from source</h2>
+    <pre><code>git clone https://github.com/phatngth-dev/net-expense-tracker-cli.git
+cd net-expense-tracker-cli
+make restore
+make build</code></pre>
+    <p>Run the CLI from source with <code>make run ARGS='…'</code>, or run the built executable directly:</p>
+    <pre><code>make run ARGS='expense add --description "Lunch" --amount 20 --date 2026-08-06'
+./src/ExpenseTracker.Cli/bin/Release/net11.0/expense-cli expense list   # .exe on Windows</code></pre>
+
+    <h2>Your first commands</h2>
+    <pre><code>$ expense-cli category add --name Food
+Added category 66f41c2c-fc1f-4458-b114-39732a743dda: Food
+$ expense-cli expense add --description "Lunch" --amount 20 --category Food --date 2026-08-06
+Added expense 0785fa3b-f67d-4577-b2df-ea3ef0cbdd75: Lunch 20.00 [Food] 2026-08-06
+$ expense-cli expense list
+0785fa3b-f67d-4577-b2df-ea3ef0cbdd75 | Lunch | 20.00 | 2026-08-06 | Food
+$ expense-cli budget set --month 8 --amount 15
+Set budget 2026-08: 15.00
+$ expense-cli expense summary --month 8
+Total: 20.00 Count: 1 Month: 8 Year: 2026
+  Food: 20.00 (1)
+Budget: 15.00 Remaining: -5.00
+Warning: budget exceeded by 5.00 (budget 15.00, spent 20.00)</code></pre>
+    <p>Expense commands also work without the <code>expense</code> prefix (<code>expense-cli add …</code>, <code>expense-cli list …</code>, …).
+    Run <code>expense-cli help</code> or <code>--help</code> on any command for its options.</p>
+
+    <h2>Where data lives</h2>
+    <p>By default, data files live in a per-user <code>ExpenseTracker</code> folder under the OS local
+    application-data directory. Override the base directory with the
+    <code>EXPENSE_TRACKER_DATA_DIR</code> environment variable (or <code>Storage:Mode</code> configuration for the
+    storage format). See <a href="storage.html">Data, budgets &amp; export</a> for the full resolution rules.</p>
+  </main>
+  <footer>expense-cli manual · <a href="https://github.com/phatngth-dev/net-expense-tracker-cli">source on GitHub</a></footer>
+</body>
+</html>

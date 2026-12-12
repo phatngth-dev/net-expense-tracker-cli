@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Commands - Expense Tracker CLI</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <nav>
+      <a href="index.html">Manual</a>
+      <a href="getting-started.html">Getting started</a>
+      <a href="commands.html" aria-current="page">Commands</a>
+      <a href="storage.html">Data, budgets &amp; export</a>
+      <a href="architecture.html">Architecture</a>
+      <a href="development.html">Development</a>
+      <a href="releases.html">Releases</a>
+      <a href="changelog.html">Changelog</a>
+    </nav>
+  </header>
+  <main>
+    <h1>Commands reference</h1>
+    <p>Run <code>expense-cli help</code>, <code>expense-cli --help</code> or bare <code>expense-cli</code> for the
+    generated usage banner (rendered from the command tree). Expense commands work both prefixed
+    (<code>expense add …</code>) and at the root (<code>add …</code>).</p>
+
+    <h2>Expenses</h2>
+    <table>
+      <thead><tr><th>Command</th><th>Options</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>expense add</code> / <code>add</code></td><td><code>--description</code> (required), <code>--amount</code> (required), <code>--category</code> or <code>--category-id</code>, <code>--budget-id</code>, <code>--date yyyy-MM-dd</code></td><td>Add an expense. Category defaults to <code>Uncategorized</code>, date defaults to today. An explicit category — by name or by ID — must already exist (see <code>category add</code>); when both are given they must agree. The expense is auto-assigned to the budget for its month when one exists, or explicitly to <code>--budget-id</code> (which must match the expense month).</td></tr>
+        <tr><td><code>expense update</code> / <code>update</code></td><td><code>--id</code> (required) plus any of <code>--description</code>, <code>--amount</code>, <code>--category</code>, <code>--category-id</code>, <code>--date</code></td><td>Update at least one field of an expense.</td></tr>
+        <tr><td><code>expense delete</code> / <code>delete</code></td><td><code>--id</code> (required)</td><td>Delete an expense by ID.</td></tr>
+        <tr><td><code>expense list</code> / <code>list</code></td><td><code>--description</code>, <code>--month</code>, <code>--year</code>, <code>--day</code>, <code>--category</code>, <code>--category-id</code></td><td>List expenses, optionally filtered (description/category matches are case-insensitive; <code>--category-id</code> resolves to that category's name). Prints <code>No expenses found.</code> when empty.</td></tr>
+        <tr><td><code>expense summary</code> / <code>summary</code></td><td>Same filters as <code>list</code></td><td>Total and count, grouped by category, with the month's budget and remaining amount when a month is given. A month without a year means that month of the current year.</td></tr>
+        <tr><td><code>expense export</code> / <code>export</code></td><td>Same filters as <code>list</code>, plus <code>--format</code>, <code>--mode</code>, <code>--output</code></td><td>Export expenses (see <a href="storage.html">Data, budgets &amp; export</a>).</td></tr>
+      </tbody>
+    </table>
+
+    <h2>Budgets</h2>
+    <table>
+      <thead><tr><th>Command</th><th>Options</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>budget set</code></td><td><code>--month</code> (required), <code>--year</code>, <code>--id</code>, <code>--amount</code> (required)</td><td>Create or replace the monthly budget (year defaults to the current year; <code>--id</code> assigns a specific budget ID).</td></tr>
+        <tr><td><code>budget list</code></td><td><code>--year</code></td><td>List budgets, optionally for one year. Prints <code>No budgets found.</code> when empty.</td></tr>
+        <tr><td><code>budget update</code></td><td><code>--month</code> (required), <code>--year</code>, <code>--amount</code> (required)</td><td>Replace the amount of an existing monthly budget (fails if none exists).</td></tr>
+        <tr><td><code>budget remove</code></td><td><code>--month</code> (required), <code>--year</code></td><td>Delete a monthly budget.</td></tr>
+        <tr><td><code>budget summarize</code></td><td><code>--year</code></td><td>Total, count and average budget amounts, listed per month.</td></tr>
+      </tbody>
+    </table>
+
+    <h2>Categories</h2>
+    <table>
+      <thead><tr><th>Command</th><th>Options</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>category add</code></td><td><code>--name</code> (required)</td><td>Add a category (name is trimmed; duplicates are rejected case-insensitively).</td></tr>
+        <tr><td><code>category list</code></td><td>—</td><td>List categories. Prints <code>No categories found.</code> when empty.</td></tr>
+        <tr><td><code>category update</code></td><td><code>--id</code> (required), <code>--name</code> (required)</td><td>Rename a category; expenses carrying the old name are updated to the new one.</td></tr>
+        <tr><td><code>category delete</code></td><td><code>--id</code> (required)</td><td>Delete a category — refused while expenses still use its name.</td></tr>
+        <tr><td><code>category summarize</code></td><td><code>--month</code>, <code>--year</code></td><td>Expense count and total per category (registered categories with no expenses report zero). A month without a year means the current year.</td></tr>
+      </tbody>
+    </table>
+
+    <h2>Storage, help and version</h2>
+    <table>
+      <thead><tr><th>Command</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>storage</code> / <code>storage info</code></td><td>Show each data file's path, existence, size and last-modified time.</td></tr>
+        <tr><td><code>storage path</code></td><td>Print the resolved data-file paths, one per line.</td></tr>
+        <tr><td><code>storage init</code></td><td>Create the data directory and empty data files when missing (existing files are untouched).</td></tr>
+        <tr><td><code>help</code>, <code>--help</code>, <code>-h</code></td><td>Show generated usage information (also on bare invocation).</td></tr>
+        <tr><td><code>--version</code></td><td>Print <code>expense-cli &lt;version&gt;</code>.</td></tr>
+      </tbody>
+    </table>
+
+    <h2>Examples</h2>
+    <pre><code>$ expense-cli expense add --description "Lunch" --amount 12.30 --date 2024-06-15
+Added expense 0785fa3b-f67d-4577-b2df-ea3ef0cbdd75: Lunch 12.30 [Uncategorized] 2024-06-15
+$ expense-cli expense update --id 0785fa3b-f67d-4577-b2df-ea3ef0cbdd75 --amount 20
+Updated expense 0785fa3b-f67d-4577-b2df-ea3ef0cbdd75.
+$ expense-cli expense list
+0785fa3b-f67d-4577-b2df-ea3ef0cbdd75 | Lunch | 20.00 | 2024-06-15 | Uncategorized
+$ expense-cli expense delete --id 0785fa3b-f67d-4577-b2df-ea3ef0cbdd75
+Deleted expense 0785fa3b-f67d-4577-b2df-ea3ef0cbdd75.
+$ expense-cli category summarize
+Total: 0.00 Count: 0 Month:  Year:
+  Uncategorized: 0.00 (0)</code></pre>
+
+    <h2>Validation rules</h2>
+    <ul>
+      <li>Description: required, at most 100 characters.</li>
+      <li>Amount: between 0 and 1,000,000, at most 2 decimal places.</li>
+      <li>Category: trimmed length 1–50; blank becomes <code>Uncategorized</code> on expense add. An explicitly supplied category must exist as a registered category.</li>
+      <li>Month 1–12, year 1–9999, day 1–31; dates use <code>yyyy-MM-dd</code>.</li>
+    </ul>
+
+    <h2>Exit codes</h2>
+    <table>
+      <thead><tr><th>Code</th><th>Meaning</th></tr></thead>
+      <tbody>
+        <tr><td><code>0</code></td><td>Success (including a budget-exceeded warning, which is advisory)</td></tr>
+        <tr><td><code>1</code></td><td>Validation, not-found, conflict or storage failure — errors print as <code>Code: Description</code> on stderr</td></tr>
+        <tr><td><code>2</code></td><td>Invalid usage (unrecognized command/option, malformed option value, invalid export format/mode), reported with a <code>[USAGE]</code> prefix</td></tr>
+      </tbody>
+    </table>
+    <p>Successful output goes to stdout; errors go to stderr, so the tool composes cleanly in shell pipelines.</p>
+  </main>
+  <footer>expense-cli manual · <a href="https://github.com/phatngth-dev/net-expense-tracker-cli">source on GitHub</a></footer>
+</body>
+</html>

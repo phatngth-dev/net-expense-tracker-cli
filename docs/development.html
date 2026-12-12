@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Development - Expense Tracker CLI</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <nav>
+      <a href="index.html">Manual</a>
+      <a href="getting-started.html">Getting started</a>
+      <a href="commands.html">Commands</a>
+      <a href="storage.html">Data, budgets &amp; export</a>
+      <a href="architecture.html">Architecture</a>
+      <a href="development.html" aria-current="page">Development</a>
+      <a href="releases.html">Releases</a>
+      <a href="changelog.html">Changelog</a>
+    </nav>
+  </header>
+  <main>
+    <h1>Development</h1>
+
+    <h2>Task runner</h2>
+    <p><code>Makefile</code> is the sole task runner; CI calls the same Make targets so local and CI commands cannot drift.
+    Run <code>make help</code> for the annotated list:</p>
+    <table>
+      <thead><tr><th>Target</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>make restore</code></td><td><code>dotnet tool restore</code> + NuGet restore</td></tr>
+        <tr><td><code>make format</code> / <code>format-fix</code></td><td>Verify / apply <code>dotnet format</code></td></tr>
+        <tr><td><code>make build</code></td><td>Build the solution (<code>CONFIG=Release</code> by default; <code>VERSION=</code> stamps the assembly)</td></tr>
+        <tr><td><code>make run ARGS='…'</code></td><td>Run the CLI from source</td></tr>
+        <tr><td><code>make test</code></td><td>Build, then run the full test suite (514 tests)</td></tr>
+        <tr><td><code>make coverage</code></td><td>Tests under coverage with the 90% line / 75% branch gate</td></tr>
+        <tr><td><code>make smoke</code></td><td>End-to-end CLI smoke test against a temporary data directory</td></tr>
+        <tr><td><code>make publish RID=…</code></td><td>Self-contained single-file publish for a runtime identifier</td></tr>
+        <tr><td><code>make changelog VERSION=x.y.z</code></td><td>Generate the <code>CHANGELOG.md</code> section and this manual's changelog page</td></tr>
+        <tr><td><code>make ci</code></td><td>restore → format → build → coverage (the CI pipeline)</td></tr>
+        <tr><td><code>make clean</code></td><td>Remove build outputs and coverage artifacts</td></tr>
+      </tbody>
+    </table>
+
+    <h2>Tests</h2>
+    <pre><code>make test        # 514 tests: 468 unit + 18 integration + 28 CLI</code></pre>
+    <p>Test projects use xUnit v3 on the Microsoft Testing Platform (configured in <code>global.json</code>),
+    AwesomeAssertions, theory data and Moq repository mocks in unit tests. Integration and CLI tests run
+    against real temporary storage directories (via <code>EXPENSE_TRACKER_DATA_DIR</code>), so they exercise the
+    actual JSON/CSV/text repositories end to end.</p>
+
+    <h2>Coverage</h2>
+    <pre><code>make coverage</code></pre>
+    <p>Coverage is collected with the repo-local <code>dotnet-coverage</code> tool over the shipped assemblies
+    (<code>coverage.runsettings</code>), written to <code>artifacts/coverage/coverage.xml</code>, and checked by
+    <code>scripts/check-coverage.cs</code> — a .NET file-based app (<code>dotnet run scripts/check-coverage.cs</code>),
+    no Python involved. Current coverage is about 94% line / 78% branch; the gate requires 90% / 75%.</p>
+
+    <h2>Changelog generation</h2>
+    <p>Release sections are generated from Conventional Commit subjects since the previous tag:</p>
+    <pre><code>make changelog VERSION=1.2.0            # fold commits into CHANGELOG.md + docs/changelog.html
+dotnet run scripts/update-changelog.cs -- --version 1.2.0 --dry-run   # preview only</code></pre>
+    <p>The generator groups subjects into Features, Bug Fixes, Performance, Refactoring, Documentation,
+    Tests, Build &amp; CI/CD and Other Changes, inserts the new section below <code>## [Unreleased]</code>, and
+    regenerates the manual's changelog page. Re-running it for an existing version is a no-op.</p>
+
+    <h2>CI/CD</h2>
+    <table>
+      <thead><tr><th>Workflow</th><th>Trigger</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>CI</code></td><td>Push/PR to <code>main</code>/<code>develop</code>/<code>dev</code>, manual dispatch</td><td>Ubuntu job: <code>make restore/format/build/coverage</code> with the coverage gate and a coverage artifact; Windows smoke job (main/dispatch only) runs the same Make targets.</td></tr>
+        <tr><td><code>Release</code></td><td>Tag <code>v*.*.*</code> or manual dispatch</td><td>Verifies, publishes single-file binaries for linux-x64/osx-arm64/win-x64, generates <code>SHA256SUMS</code>, creates the GitHub release, then updates the changelog and redeploys this manual.</td></tr>
+        <tr><td><code>Pages</code></td><td>Push to <code>main</code> touching <code>docs/</code>, manual dispatch</td><td>Deploys this manual to GitHub Pages.</td></tr>
+      </tbody>
+    </table>
+    <p>Workflows are tuned for free-tier minutes: superseded CI runs are cancelled, NuGet packages are cached,
+    the Windows job runs only on <code>main</code> pushes/manual dispatch, timeouts are short, and artifact retention is minimal.
+    Dependabot runs monthly with grouped minor/patch updates. See <a href="releases.html">Releases</a> for the release flow.</p>
+  </main>
+  <footer>expense-cli manual · <a href="https://github.com/phatngth-dev/net-expense-tracker-cli">source on GitHub</a></footer>
+</body>
+</html>

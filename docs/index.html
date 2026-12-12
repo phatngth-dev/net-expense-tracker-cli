@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Expense Tracker CLI Manual</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <nav>
+      <a href="index.html" aria-current="page">Manual</a>
+      <a href="getting-started.html">Getting started</a>
+      <a href="commands.html">Commands</a>
+      <a href="storage.html">Data, budgets &amp; export</a>
+      <a href="architecture.html">Architecture</a>
+      <a href="development.html">Development</a>
+      <a href="releases.html">Releases</a>
+      <a href="changelog.html">Changelog</a>
+    </nav>
+  </header>
+  <main>
+    <h1>expense-cli</h1>
+    <p class="lede">A small, cross-platform command-line expense tracker built with .NET 11.
+    Track expenses, categories and monthly budgets in local files — no database, no server, no account.</p>
+
+    <div class="stats">
+      <div class="stat"><strong>.NET 11</strong><span>SDK pinned in global.json</span></div>
+      <div class="stat"><strong>3 formats</strong><span>JSON, CSV and text storage</span></div>
+      <div class="stat"><strong>514 tests</strong><span>unit, integration and CLI suites</span></div>
+      <div class="stat"><strong>90% / 75%</strong><span>coverage gates (line / branch)</span></div>
+    </div>
+
+    <h2>Quick start</h2>
+    <pre><code>$ expense-cli category add --name Food
+Added category 66f41c2c-fc1f-4458-b114-39732a743dda: Food
+$ expense-cli expense add --description "Lunch" --amount 20 --category Food --date 2026-08-06
+Added expense 0785fa3b-f67d-4577-b2df-ea3ef0cbdd75: Lunch 20.00 [Food] 2026-08-06
+$ expense-cli summary --month 8
+Total: 20.00 Count: 1 Month: 8 Year: 2026
+  Food: 20.00 (1)
+$ expense-cli budget set --month 8 --amount 15
+Set budget 2026-08: 15.00
+$ expense-cli summary --month 8
+Total: 20.00 Count: 1 Month: 8 Year: 2026
+  Food: 20.00 (1)
+Budget: 15.00 Remaining: -5.00
+Warning: budget exceeded by 5.00 (budget 15.00, spent 20.00)</code></pre>
+
+    <h2>Features</h2>
+    <ul>
+      <li>Add, update, delete and list expenses — filter by description, month, year, day or category.</li>
+      <li>Summaries for all expenses or a specific month (of the current year when no year is given), grouped by category.</li>
+      <li>Expense categories with integrity rules: explicit expense categories must exist, renames cascade to expenses, and in-use categories cannot be deleted.</li>
+      <li>Monthly budgets (with their own IDs) and remaining/exceeded reporting in expense summaries.</li>
+      <li>Expenses are assigned to budgets automatically by month, or explicitly via <code>--budget-id</code> (period-checked; <code>--budget-id 0</code> on update clears back to automatic).</li>
+      <li>Export expenses to CSV, JSON or text — a single file, or one audited file per category with count, size and SHA-256 per file.</li>
+      <li>Pluggable storage modes (<code>Storage:Mode</code> = Json, Csv or Text) over one cross-platform path resolver, with stamp-validated caching and atomic writes.</li>
+      <li>Railway-oriented handlers returning <code>ErrorOr&lt;T&gt;</code>, script-friendly exit codes (0 success, 1 failure, 2 usage), and generated help from the command constants.</li>
+    </ul>
+
+    <h2>Manual</h2>
+    <ul>
+      <li><a href="getting-started.html">Getting started</a> — install, build from source, first commands.</li>
+      <li><a href="commands.html">Commands reference</a> — every command, option, output and exit code.</li>
+      <li><a href="storage.html">Data, budgets &amp; export</a> — where data lives, storage modes, formats and export auditing.</li>
+      <li><a href="architecture.html">Architecture</a> — layers, modules, and how the pieces fit together.</li>
+      <li><a href="development.html">Development</a> — Make targets, tests, coverage gate and changelog generation.</li>
+      <li><a href="releases.html">Releases</a> — assets, checksum verification and release notes.</li>
+      <li><a href="changelog.html">Changelog</a> — notable changes per version.</li>
+    </ul>
+  </main>
+  <footer>expense-cli manual · <a href="https://github.com/phatngth-dev/net-expense-tracker-cli">source on GitHub</a></footer>
+</body>
+</html>

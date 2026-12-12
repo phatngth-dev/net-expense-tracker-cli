@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Changelog - Expense Tracker CLI</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <nav>
+      <a href="index.html">Manual</a>
+      <a href="getting-started.html">Getting started</a>
+      <a href="commands.html">Commands</a>
+      <a href="storage.html">Data, budgets &amp; export</a>
+      <a href="architecture.html">Architecture</a>
+      <a href="development.html">Development</a>
+      <a href="releases.html">Releases</a>
+      <a href="changelog.html" aria-current="page">Changelog</a>
+    </nav>
+  </header>
+  <main>
+    <h1>Changelog</h1>
+<p>All notable changes to this project are documented in this file.</p>
+<p>The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),</p>
+<p>and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).</p>
+<p>Release sections are generated from Conventional Commit subjects with</p>
+<p>`make changelog VERSION=&lt;version&gt;` (also run automatically by the release</p>
+<p>workflow on every tag). Add work-in-progress notes under</p>
+<p>`## [Unreleased]`; the next release folds them, with the commit history,</p>
+<p>into its own section.</p>
+<h2>[Unreleased]</h2>
+<h3>Features</h3>
+<p class="changelog-entry">- Expense budgets, categories, summaries, and CSV/JSON/text export</p>
+<p class="changelog-entry">- JSON, CSV, and text storage modes with stamp-validated caching and</p>
+<p class="changelog-entry">- Full CLI: `expense`, `budget`, `category`, `export`, and `storage`</p>
+<p class="changelog-entry">- GNU Make task runner (`make help`) with a .NET file-based coverage gate</p>
+  </main>
+</body>
+</html>

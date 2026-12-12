@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Architecture - Expense Tracker CLI</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <nav>
+      <a href="index.html">Manual</a>
+      <a href="getting-started.html">Getting started</a>
+      <a href="commands.html">Commands</a>
+      <a href="storage.html">Data, budgets &amp; export</a>
+      <a href="architecture.html" aria-current="page">Architecture</a>
+      <a href="development.html">Development</a>
+      <a href="releases.html">Releases</a>
+      <a href="changelog.html">Changelog</a>
+    </nav>
+  </header>
+  <main>
+    <h1>Architecture</h1>
+    <p>The codebase is organised as vertical slices per resource. Each feature owns its request handler,
+    validation and output models; the CLI only parses input, renders output and composes the handlers.
+    Everything returns <code>ErrorOr&lt;T&gt;</code> instead of throwing for expected failures, and handler
+    pipelines are railway-style (<code>Then</code> / <code>ThenAsync</code> / <code>ThenDo</code> / <code>ElseDo</code>).</p>
+
+    <h2>Layout</h2>
+    <pre><code>src/
+  ExpenseTracker.Application/
+    Domain/                       Resource-owned domain model (no project of its own)
+      Expenses/                   Entity, constraints, defaults, errors, validation,
+                                  filter, messages, logger, method, repository contract
+      Budgets/                    Monthly budget entity and the same supporting files
+      Categories/                 Category entity and the same supporting files
+      Common/                     Shared calendar constraints, errors and validation
+    Feature/                      Vertical-slice handlers (request → ErrorOr&lt;T&gt;)
+      Expenses/                   Add, Update, Delete, List, Summarize (+ Models, DI)
+      Budgets/                    Set, List, Update, Remove, Summarize (+ Models, DI)
+      Categories/                 Add, List, Update, Delete, Summarize (+ Models, DI)
+      Exports/                    Multi-format, multi-file export with per-file audit
+      Common/                     Error formatting extensions
+      DependencyInjection.cs      AddFeatures facade
+    Infrastructure/
+      Storages/                   Cross-platform path resolution (IExpenseTrackerStorage),
+                                  storage modes, errors, defaults, constraints, logger
+      Repositories/               JSON/CSV/text-backed repositories with stamp-validated cache
+      DependencyInjection.cs      AddInfrastructure registration
+  ExpenseTracker.Cli/             Presentation only
+    Program.cs                    Thin entry point (31 lines)
+    ExitCodes.cs                  0 success / 1 failure / 2 usage
+    Formatting/                   Shared money formatting
+    Modules/
+      Root/                       RootCommands (tree, help, UseCli), AddCli/AddCliLogging, text-writer logger
+      Expenses/                   ExpenseCommands partials (one file per subcommand) + Formatter + Constant
+      Budgets/                    BudgetCommands partials + Formatter + Constant
+      Categories/                 CategoryCommands partials + Formatter + Constant
+      Exports/                    ExportCommands (+ Constant)
+      Storage/                    StorageCommands (+ Formatter + Constant)
+      CommandHelpers.cs           Option/filter helpers shared by modules
+tests/
+  ExpenseTracker.Unit.Test/       Domain, feature-handler, repository-store and DI tests
+  ExpenseTracker.Integration.Test/ Real-storage workflows per module
+  ExpenseTracker.Cli.Test/        Formatting, messages, constants and full CLI workflows</code></pre>
+
+    <h2>Responsibilities</h2>
+    <table>
+      <thead><tr><th>Concern</th><th>Location</th></tr></thead>
+      <tbody>
+        <tr><td>Parse commands and read arguments</td><td><code>ExpenseTracker.Cli</code> with <code>System.CommandLine</code></td></tr>
+        <tr><td>Render output, help, storage info</td><td>CLI modules (<code>Modules/*</code>), partial <code>*Commands.Formatter.cs</code> files, <code>Formatting/MoneyFormatter</code></td></tr>
+        <tr><td>CLI strings (arguments, commands, examples, results)</td><td>Nested <code>Constants</code> classes in each module's <code>*Commands.Constant.cs</code>; root strings in <code>Modules/Root</code></td></tr>
+        <tr><td>Validate request fields</td><td>Each feature handler's <code>ValidateRequest(Request)</code>, using domain validation</td></tr>
+        <tr><td>Field rules</td><td><code>Domain/Expenses/ExpenseValidation</code>, <code>Domain/Budgets/BudgetValidation</code>, <code>Domain/Categories/CategoryValidation</code>, <code>Domain/Common/CalendarValidation</code></td></tr>
+        <tr><td>Business construction (timestamps, defaults)</td><td><code>*Method</code> classes in each domain (validation-free)</td></tr>
+        <tr><td>Define entities, constraints, defaults, errors, messages and loggers per resource</td><td><code>Domain/Expenses</code>, <code>Domain/Budgets</code>, <code>Domain/Categories</code>, shared calendar in <code>Domain/Common</code></td></tr>
+        <tr><td>Response models (DTOs, summaries)</td><td><code>Feature/Expenses/Models.cs</code>, <code>Feature/Budgets/Models.cs</code>, <code>Feature/Categories/Models.cs</code>, <code>Feature/Exports/Models.cs</code> — handlers never return domain entities</td></tr>
+        <tr><td>Cross-aggregate relationships</td><td>Expense handlers validate explicit categories against the category registry; category rename cascades to expenses; category delete is refused while in use; expense summaries join the monthly budget</td></tr>
+        <tr><td>Assign expenses to budgets</td><td>Expense Add/Update handlers resolve the budget assignment — automatic by expense period, or explicit via <code>BudgetId</code> (fetched by ID, period-checked against the expense date; 0 on update clears back to automatic)</td></tr>
+        <tr><td>Persist expenses, budgets, categories</td><td><code>Infrastructure/Repositories/Json*Repository</code> over <code>JsonDataStore</code>/<code>CsvDataStore</code> and the shared cache/file core, selected by <code>Storage:Mode</code></td></tr>
+        <tr><td>Resolve storage paths cross-platform</td><td><code>Infrastructure/Storages/ExpenseTrackerStorageService</code></td></tr>
+        <tr><td>Wire dependencies at startup</td><td><code>AddInfrastructure</code>, feature <code>Add*Features</code> methods, and the CLI's <code>AddCli</code>/<code>UseCli</code></td></tr>
+      </tbody>
+    </table>
+
+    <h2>Composition</h2>
+    <p><code>Program.Main</code> only forwards the console writers to <code>Program.RunAsync</code>, which builds the
+    service collection (<code>AddCliLogging</code> + <code>AddCli</code>: infrastructure repositories/storage plus all feature
+    handlers), then runs <code>provider.UseCli(args, output, error)</code>. The root command tree is assembled by
+    <code>RootCommands.Create</code> from the per-module command builders; help is generated by System.CommandLine
+    from those same builders and their nested constants.</p>
+
+    <h2>Testing strategy</h2>
+    <ul>
+      <li><strong>Unit tests</strong> (468) — domain rules, handler pipelines with Moq repositories, store round-trips, DI registration, formatter/message/constant contracts.</li>
+      <li><strong>Integration tests</strong> (18) — handlers and repositories against real temporary storage, including CSV/text storage modes and cross-provider persistence.</li>
+      <li><strong>CLI tests</strong> (28) — full workflows through <code>Program.RunAsync</code> with in-memory <code>StringWriter</code>s, plus formatting/message/constant specs.</li>
+      <li>Coverage gate: 90% line / 75% branch over the shipped assemblies, enforced by <code>make coverage</code> (see <a href="development.html">Development</a>).</li>
+    </ul>
+  </main>
+  <footer>expense-cli manual · <a href="https://github.com/phatngth-dev/net-expense-tracker-cli">source on GitHub</a></footer>
+</body>
+</html>

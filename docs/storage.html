@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Data, budgets &amp; export - Expense Tracker CLI</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <nav>
+      <a href="index.html">Manual</a>
+      <a href="getting-started.html">Getting started</a>
+      <a href="commands.html">Commands</a>
+      <a href="storage.html" aria-current="page">Data, budgets &amp; export</a>
+      <a href="architecture.html">Architecture</a>
+      <a href="development.html">Development</a>
+      <a href="releases.html">Releases</a>
+      <a href="changelog.html">Changelog</a>
+    </nav>
+  </header>
+  <main>
+    <h1>Data, budgets &amp; export</h1>
+
+    <h2>Where data lives</h2>
+    <p>Each aggregate lives in its own file in a per-user data directory:
+    <code>expenses</code>, <code>budgets</code> and <code>categories</code> with an extension chosen by the storage mode (below).
+    Resolve the directory with <code>storage path</code> and inspect files with <code>storage info</code>.</p>
+    <p>Directory resolution (first match wins):</p>
+    <ol>
+      <li>The <code>pathEnv</code> argument to the storage service: a value containing a separator (or rooted) is used as a direct directory path; a bare token is treated as the name of an environment variable to read.</li>
+      <li>The <code>EXPENSE_TRACKER_DATA_DIR</code> environment variable.</li>
+      <li>The OS local application-data folder (<code>LocalApplicationData</code>) plus an <code>ExpenseTracker</code> subfolder — e.g. <code>%LOCALAPPDATA%\ExpenseTracker</code> on Windows, <code>~/.local/share/ExpenseTracker</code> on Linux, <code>~/Library/Application Support/ExpenseTracker</code> on macOS.</li>
+    </ol>
+    <pre><code>$ EXPENSE_TRACKER_DATA_DIR=~/expense-tracker expense-cli storage path
+/home/you/expense-tracker/expenses.json
+/home/you/expense-tracker/budgets.json
+/home/you/expense-tracker/categories.json
+$ expense-cli storage init
+[SUCCESS] Storage initialized at /home/you/expense-tracker.</code></pre>
+
+    <h2>Storage modes</h2>
+    <p>Set <code>Storage:Mode</code> in configuration (or the <code>Storage__Mode</code> environment variable) to
+    <code>Json</code> (default), <code>Csv</code> or <code>Text</code>. The same repository logic runs over each format:</p>
+    <table>
+      <thead><tr><th>Mode</th><th>Files</th><th>Format</th></tr></thead>
+      <tbody>
+        <tr><td><code>Json</code></td><td><code>expenses.json</code>, <code>budgets.json</code>, <code>categories.json</code></td><td>Indented JSON arrays of entities.</td></tr>
+        <tr><td><code>Csv</code></td><td><code>expenses.csv</code>, <code>budgets.csv</code>, <code>categories.csv</code></td><td>Comma-delimited rows with a header row; fields containing commas/quotes/newlines are quoted.</td></tr>
+        <tr><td><code>Text</code></td><td><code>expenses.txt</code>, <code>budgets.txt</code>, <code>categories.txt</code></td><td>Pipe-delimited rows with the same header as CSV.</td></tr>
+      </tbody>
+    </table>
+    <pre><code># expenses.json (Json mode)
+[
+  {
+    "Id": "0785fa3b-f67d-4577-b2df-ea3ef0cbdd75",
+    "Description": "Lunch",
+    "Amount": 12.30,
+    "Date": "2024-06-15T00:00:00",
+    "Category": "Food",
+    "CreatedAt": "2026-12-12T11:42:05",
+    "UpdatedAt": "2026-12-12T11:42:13"
+  }
+]
+
+# expenses.csv (Csv mode)
+Id,Description,Amount,Date,Category,CreatedAt,UpdatedAt
+0785fa3b-f67d-4577-b2df-ea3ef0cbdd75,Lunch,12.30,2024-06-15T00:00:00,Food,2026-12-12T11:42:05,2026-12-12T11:42:13</code></pre>
+
+    <h2>Safety properties</h2>
+    <ul>
+      <li><strong>Path validation:</strong> configured directories must be rooted absolute paths; file names must be plain names (no separators, no <code>..</code>, no invalid characters). The fully resolved path is containment-checked against the data directory.</li>
+      <li><strong>Atomic writes:</strong> content is written to a temporary file in the same directory and moved over the target, so a crash mid-write never truncates existing data.</li>
+      <li><strong>Stamp-validated cache:</strong> repositories keep a concurrent in-memory cache keyed by path, validated against the file's last-write time and length — unchanged files are not re-read, external edits are picked up when the stamp changes.</li>
+      <li><strong>Missing or empty file</strong> is treated as an empty list. <strong>Malformed data</strong> returns <code>Storage.Data.Corrupt</code> and IO failures return <code>Storage.Data.IOFailure</code> without echoing filesystem paths.</li>
+      <li>Per-repository locking serializes read-modify-write cycles within the process.</li>
+    </ul>
+
+    <h2>Monthly budgets</h2>
+    <p>One budget per (year, month), each with a unique positive integer ID (assigned automatically, or explicitly via
+    <code>budget set --id</code>). <code>budget set</code> creates or replaces it; <code>budget update</code> requires an existing budget;
+    <code>budget remove</code> deletes it; <code>budget summarize</code> reports total/count/average and per-month amounts.
+    Expenses are assigned to a budget automatically (the budget for the expense's month, when one exists) or explicitly
+    via <code>--budget-id</code> on expense add/update — the assigned budget's period must match the expense date.
+    On update, <code>--budget-id 0</code> clears the explicit assignment and re-applies the automatic assignment for the resulting date.</p>
+    Expense summaries include the budget for the requested month: the <code>Budget</code>, <code>Remaining</code> and
+    <code>BudgetExceeded</code> fields, plus an advisory warning on stderr. The summary command still exits <code>0</code> when the budget is exceeded.</p>
+
+    <h2>Exporting expenses</h2>
+    <p><code>expense export</code> (or root-level <code>export</code>) accepts the usual filters plus:</p>
+    <ul>
+      <li><code>--format csv|json|text</code> (default <code>csv</code>)</li>
+      <li><code>--mode single|multiple</code> (default <code>single</code>)</li>
+      <li><code>--output &lt;path&gt;</code> — a file path in single mode (default <code>expenses.&lt;ext&gt;</code>), a directory in multiple mode (default <code>exports/</code>)</li>
+    </ul>
+    <pre><code>$ expense-cli export --format json --mode multiple --output exports
+Exported 1 expense(s) to /home/you/exports/Food.json
+Exported 1 expense(s) to /home/you/exports/Uncategorized.json</code></pre>
+    <p>In multiple mode there is one file per category present in the filtered expenses
+    (file names are the sanitized category names; an empty category becomes <code>uncategorized</code>).
+    Every run returns an audit record per file — its path, category (single mode: <code>null</code>), format,
+    row count, size in bytes and SHA-256 of the content — and logs the exported count via the expense export log events.
+    CSV escaping follows the usual quoting rules for commas, quotes and newlines.</p>
+  </main>
+  <footer>expense-cli manual · <a href="https://github.com/phatngth-dev/net-expense-tracker-cli">source on GitHub</a></footer>
+</body>
+</html>
