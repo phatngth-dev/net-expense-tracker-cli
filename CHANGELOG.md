@@ -7,8 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 This changelog is maintained manually. Add work-in-progress notes under
 `## [Unreleased]`; when releasing, move them into a new
-`## [<version>] - <date>` section above the previous release and mirror
-the change in `docs/changelog.html`.
+`## [<version>] - <date>` section above the previous release, mirror
+the change in `docs/changelog.html`, and add the release at the top of
+[`RELEASE.md`](RELEASE.md) (newest first).
 
 ## [Unreleased]
 

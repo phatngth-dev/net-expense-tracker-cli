@@ -54,7 +54,10 @@ git push origin v1.2.0</code></pre>
       <code>## [&lt;version&gt;] - &lt;date&gt;</code> section below it.</li>
       <li>Mirror the same section in this manual's <a href="changelog.html">changelog page</a>
       (<code>docs/changelog.html</code>).</li>
-      <li>Commit both files (for example <code>docs: add changelog for v&lt;version&gt;</code>), then tag.</li>
+      <li>Add the new release at the <strong>top</strong> of <code>RELEASE.md</code> (released
+      versions, newest first), mirroring the highlights, assets and notes of the release
+      package, and move the Latest marker to it.</li>
+      <li>Commit all files (for example <code>docs: add changelog for v&lt;version&gt;</code>), then tag.</li>
     </ol>
     <p>The Pages workflow redeploys the manual whenever <code>docs/</code> changes on <code>main</code>, so the
     published changelog page stays in sync with the tagged release.</p>

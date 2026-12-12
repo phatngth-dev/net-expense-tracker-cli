@@ -407,10 +407,13 @@ git push origin v1.0.0
 GitHub release notes are auto-generated from PR titles — Conventional Commits,
 grouped by the label-based categories in `.github/release.yml` (Features,
 Bug Fixes, Dependencies, Build & CI/CD, …) — and can be edited on the release
-page afterwards. [`CHANGELOG.md`](CHANGELOG.md) is maintained manually: add
+page afterwards, then mirror the final notes at the top of
+[`RELEASE.md`](RELEASE.md) (released versions, newest first, with the
+same highlights/assets/notes as the release packages).
+[`CHANGELOG.md`](CHANGELOG.md) is maintained manually: add
 notes under `## [Unreleased]`, and when releasing move them into a new
 `## [<version>] - <date>` section, mirror the change in the manual's
-`docs/changelog.html`, and commit both files before tagging.
+`docs/changelog.html`, and commit all files before tagging.
 
 ## License
 
