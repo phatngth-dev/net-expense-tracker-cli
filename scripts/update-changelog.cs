@@ -39,6 +39,11 @@ var sectionHeader = $"## [{version}]";
 if (changelog.Contains(sectionHeader, StringComparison.Ordinal))
 {
     Console.WriteLine($"Changelog section {sectionHeader} already exists; nothing to do.");
+    if (!dryRun)
+    {
+        WriteChangelogPage(repoPath, changelog);
+    }
+
     return 0;
 }
 

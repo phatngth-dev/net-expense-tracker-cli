@@ -32,9 +32,29 @@
 <h2>[Unreleased]</h2>
 <h3>Features</h3>
 <p class="changelog-entry">- Expense budgets, categories, summaries, and CSV/JSON/text export</p>
+<p>  (single-file and per-category multi-file with per-file audit records)</p>
 <p class="changelog-entry">- JSON, CSV, and text storage modes with stamp-validated caching and</p>
+<p>  atomic writes</p>
 <p class="changelog-entry">- Full CLI: `expense`, `budget`, `category`, `export`, and `storage`</p>
+<p>  command modules with root-level aliases, generated help, and</p>
+<p>  success/failure/usage exit codes</p>
 <p class="changelog-entry">- GNU Make task runner (`make help`) with a .NET file-based coverage gate</p>
+<h2>[1.0.0] - 2026-12-12</h2>
+<h3>Features</h3>
+<p class="changelog-entry">- feature: wire handler registration</p>
+<p class="changelog-entry">- budgets: add budget feature handlers</p>
+<p class="changelog-entry">- expenses: add expense feature handlers</p>
+<p class="changelog-entry">- domain: add expense and budget methods</p>
+<p class="changelog-entry">- domain: add budgets and shared calendar</p>
+<p class="changelog-entry">- expenses: add expense domain and tests</p>
+<h3>Refactoring</h3>
+<p class="changelog-entry">- domain: drop validation from methods</p>
+<p class="changelog-entry">- domain: add regions and default tests</p>
+<h3>Documentation</h3>
+<p class="changelog-entry">- update test count for new features</p>
+<h3>Build &amp; CI/CD</h3>
+<p class="changelog-entry">- init .NET 11 expense tracker solution</p>
+
   </main>
 </body>
 </html>
