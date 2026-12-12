@@ -5,13 +5,14 @@ namespace ExpenseTracker.Application.Feature.Expenses;
 
 #region ExpenseModel
 public sealed record ExpenseModel(
-    Guid Id,
+    int Id,
     string Description,
     decimal Amount,
     DateTime Date,
     string Category,
     DateTime CreatedAt,
-    DateTime UpdatedAt)
+    DateTime UpdatedAt,
+    int? BudgetId = null)
 {
     public static ExpenseModel FromDomain(Expense expense) => new(
         expense.Id,
@@ -20,7 +21,8 @@ public sealed record ExpenseModel(
         expense.Date,
         expense.Category,
         expense.CreatedAt,
-        expense.UpdatedAt);
+        expense.UpdatedAt,
+        expense.BudgetId);
 }
 #endregion
 

@@ -12,7 +12,7 @@ public static class DeleteExpense
     #region Request
     public sealed class Request
     {
-        public Guid Id { get; set; }
+        public int Id { get; set; }
     }
     #endregion
 
@@ -22,6 +22,7 @@ public static class DeleteExpense
         ILogger<Handler> logger
         )
     {
+        #region HandleAsync
         public async Task<ErrorOr<Deleted>> HandleAsync(
             Request request,
             CancellationToken cancellationToken = default)
@@ -39,8 +40,11 @@ public static class DeleteExpense
                 .ElseDo(errors => logger.LogExpenseDeleteFailure(request.Id, errors.FormatErrors()));
         }
 
+        #endregion
+        #region Validation
         public static ErrorOr<Success> ValidateRequest(Request request) =>
             ExpenseValidation.ValidateId(request.Id);
+        #endregion
     }
     #endregion
 }

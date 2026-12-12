@@ -13,6 +13,7 @@ public static class SetBudget
     #region Request
     public sealed class Request
     {
+        public int Id { get; set; }
         public int Year { get; set; }
         public int Month { get; set; }
         public decimal Amount { get; set; }
@@ -25,6 +26,7 @@ public static class SetBudget
         ILogger<Handler> logger
         )
     {
+        #region HandleAsync
         public async Task<ErrorOr<BudgetModel>> HandleAsync(
             Request request,
             CancellationToken cancellationToken = default)
@@ -34,7 +36,7 @@ public static class SetBudget
             // map to the response model. Then/ThenAsync short-circuit
             // to errors, and the logging taps run on exactly one track.
             var setResult = await ValidateRequest(request)
-                .Then(_ => BudgetMethod.Add(request.Year, request.Month, request.Amount))
+                .Then(_ => BudgetMethod.Add(request.Id, request.Year, request.Month, request.Amount))
                 .ThenAsync(budget => budgetRepository.SetBudgetAsync(budget, cancellationToken));
 
             return setResult
@@ -43,12 +45,18 @@ public static class SetBudget
                 .ElseDo(errors => logger.LogBudgetSetFailure(request.Year, request.Month, errors.FormatErrors()));
         }
 
+        #endregion
+        #region Validation
         public static ErrorOr<Success> ValidateRequest(Request request)
         {
-            return CalendarValidation.ValidateYear(request.Year)
+            return (request.Id == 0
+                    ? Result.Success
+                    : BudgetValidation.ValidateId(request.Id))
+                .Then(_ => CalendarValidation.ValidateYear(request.Year))
                 .Then(_ => CalendarValidation.ValidateMonth(request.Month))
                 .Then(_ => BudgetValidation.ValidateAmount(request.Amount));
         }
+        #endregion
     }
     #endregion
 }

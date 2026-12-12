@@ -1,6 +1,7 @@
 using AwesomeAssertions;
 
 using ExpenseTracker.Application.Domain.Budgets;
+using ExpenseTracker.Application.Domain.Categories;
 using ExpenseTracker.Application.Domain.Expenses;
 using ExpenseTracker.Application.Feature.Expenses;
 
@@ -19,6 +20,7 @@ public sealed class ExpensesDependencyInjectionSpec
         services.AddLogging();
         services.AddSingleton<IExpenseRepository>(new Mock<IExpenseRepository>().Object);
         services.AddSingleton<IBudgetRepository>(new Mock<IBudgetRepository>().Object);
+        services.AddSingleton<ICategoryRepository>(new Mock<ICategoryRepository>().Object);
         return services;
     }
 
@@ -36,7 +38,6 @@ public sealed class ExpensesDependencyInjectionSpec
         provider.GetRequiredService<DeleteExpense.Handler>().Should().NotBeNull();
         provider.GetRequiredService<ListExpenses.Handler>().Should().NotBeNull();
         provider.GetRequiredService<SummarizeExpenses.Handler>().Should().NotBeNull();
-        provider.GetRequiredService<ExportExpenses.Handler>().Should().NotBeNull();
     }
 
     [Fact]

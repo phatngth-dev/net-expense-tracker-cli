@@ -14,7 +14,7 @@ namespace ExpenseTracker.Unit.Test.Feature.Expenses;
 
 public sealed class DeleteExpenseSpec
 {
-    private static readonly Guid ExpenseId = Guid.Parse("33333333-3333-3333-3333-333333333333");
+    private static readonly int ExpenseId = 33333333;
 
     private static DeleteExpense.Handler CreateHandler(Mock<IExpenseRepository> repository) =>
         new(repository.Object, NullLogger<DeleteExpense.Handler>.Instance);
@@ -22,14 +22,14 @@ public sealed class DeleteExpenseSpec
     private static Mock<IExpenseRepository> CreateSuccessfulRepository()
     {
         var repository = new Mock<IExpenseRepository>();
-        repository.Setup(r => r.DeleteAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
+        repository.Setup(r => r.DeleteAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((ErrorOr<Deleted>)Result.Deleted);
         return repository;
     }
 
     private static void VerifyDeleteCalled(Mock<IExpenseRepository> repository, Times times) =>
         repository.Verify(
-            r => r.DeleteAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()),
+            r => r.DeleteAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()),
             times);
 
     #region Tests
@@ -52,7 +52,7 @@ public sealed class DeleteExpenseSpec
     {
         var repository = new Mock<IExpenseRepository>();
         var handler = CreateHandler(repository);
-        var request = new DeleteExpense.Request { Id = Guid.Empty };
+        var request = new DeleteExpense.Request { Id = 0 };
 
         var result = await handler.HandleAsync(request);
 
@@ -66,7 +66,7 @@ public sealed class DeleteExpenseSpec
     {
         var repository = new Mock<IExpenseRepository>();
         ErrorOr<Deleted> repositoryError = ExpenseError.Repository.NotFound(ExpenseId);
-        repository.Setup(r => r.DeleteAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
+        repository.Setup(r => r.DeleteAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(repositoryError);
         var handler = CreateHandler(repository);
         var request = new DeleteExpense.Request { Id = ExpenseId };
@@ -99,7 +99,7 @@ public sealed class DeleteExpenseSpec
         var repository = new Mock<IExpenseRepository>();
         var logger = new CapturingLogger<DeleteExpense.Handler>();
         var handler = new DeleteExpense.Handler(repository.Object, logger);
-        var request = new DeleteExpense.Request { Id = Guid.Empty };
+        var request = new DeleteExpense.Request { Id = 0 };
 
         var result = await handler.HandleAsync(request);
 
@@ -123,7 +123,7 @@ public sealed class DeleteExpenseSpec
     [Fact]
     public void ValidateRequest_EmptyId_ShouldReturnInvalidError()
     {
-        var request = new DeleteExpense.Request { Id = Guid.Empty };
+        var request = new DeleteExpense.Request { Id = 0 };
 
         var result = DeleteExpense.Handler.ValidateRequest(request);
 

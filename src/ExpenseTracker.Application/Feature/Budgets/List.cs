@@ -19,6 +19,7 @@ public static class ListBudgets
         ILogger<Handler> logger
         )
     {
+        #region HandleAsync
         public async Task<ErrorOr<List<BudgetModel>>> HandleAsync(
             Request request,
             CancellationToken cancellationToken = default)
@@ -36,8 +37,11 @@ public static class ListBudgets
                 .ElseDo(errors => logger.LogBudgetListFailure(errors.FormatErrors()));
         }
 
+        #endregion
+        #region Validation
         public static ErrorOr<Success> ValidateRequest(Request request) =>
             Result.Success;
+        #endregion
     }
     #endregion
 }

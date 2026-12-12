@@ -25,6 +25,7 @@ public static class UpdateBudget
         ILogger<Handler> logger
         )
     {
+        #region HandleAsync
         public async Task<ErrorOr<BudgetModel>> HandleAsync(
             Request request,
             CancellationToken cancellationToken = default)
@@ -50,6 +51,8 @@ public static class UpdateBudget
                 .ElseDo(errors => logger.LogBudgetUpdateFailure(request.Year, request.Month, errors.FormatErrors()));
         }
 
+        #endregion
+        #region Validation
         public static ErrorOr<Success> ValidateRequest(Request request)
         {
             return CalendarValidation.ValidateYear(request.Year)
@@ -57,6 +60,8 @@ public static class UpdateBudget
                 .Then(_ => BudgetValidation.ValidateAmount(request.Amount));
         }
 
+        #endregion
+        #region ApplyUpdate
         private static ErrorOr<Budget> ApplyUpdate(Budget? existing, Request request)
         {
             if (existing is null)
@@ -64,10 +69,11 @@ public static class UpdateBudget
                 return BudgetError.Repository.NotFound(request.Year, request.Month);
             }
 
-            var updated = BudgetMethod.Update(request.Year, request.Month, request.Amount);
+            var updated = BudgetMethod.Update(existing.Id, request.Year, request.Month, request.Amount);
             updated.Value.CreatedAt = existing.CreatedAt;
             return updated;
         }
+        #endregion
     }
     #endregion
 }

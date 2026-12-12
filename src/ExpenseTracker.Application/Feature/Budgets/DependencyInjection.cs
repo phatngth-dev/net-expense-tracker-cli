@@ -5,6 +5,7 @@ namespace ExpenseTracker.Application.Feature.Budgets;
 #region DependencyInjection
 public static class BudgetsDependencyInjection
 {
+    #region Registration
     public static IServiceCollection AddBudgetFeatures(
         this IServiceCollection services)
     {
@@ -18,5 +19,6 @@ public static class BudgetsDependencyInjection
 
         return services;
     }
+    #endregion
 }
 #endregion

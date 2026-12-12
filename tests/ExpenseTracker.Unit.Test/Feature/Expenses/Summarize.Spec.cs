@@ -3,6 +3,7 @@ using AwesomeAssertions;
 using ErrorOr;
 
 using ExpenseTracker.Application.Domain.Budgets;
+using ExpenseTracker.Application.Domain.Categories;
 using ExpenseTracker.Application.Domain.Common;
 using ExpenseTracker.Application.Domain.Expenses;
 using ExpenseTracker.Application.Feature.Budgets;
@@ -19,7 +20,7 @@ public sealed class SummarizeExpensesSpec
 {
     private static Expense CreateExpense(string category, decimal amount) => new()
     {
-        Id = Guid.NewGuid(),
+        Id = 42,
         Description = "Expense",
         Amount = amount,
         Date = new DateTime(2024, 6, 15),
@@ -35,11 +36,24 @@ public sealed class SummarizeExpensesSpec
 
     private static SummarizeExpenses.Handler CreateHandler(
         Mock<IExpenseRepository> repository,
-        Mock<IBudgetRepository>? budgetRepository = null) =>
+        Mock<IBudgetRepository>? budgetRepository = null,
+        Mock<ICategoryRepository>? categoryRepository = null) =>
         new(
             repository.Object,
             (budgetRepository ?? CreateBudgetRepository()).Object,
+            (categoryRepository ?? CreateCategoryRepository("Food")).Object,
             NullLogger<SummarizeExpenses.Handler>.Instance);
+
+    private static Mock<ICategoryRepository> CreateCategoryRepository(params string[] names)
+    {
+        var repository = new Mock<ICategoryRepository>();
+        repository.Setup(r => r.GetAllAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync((ErrorOr<List<Category>>)names
+                .Select(name => new Category { Id = 42, Name = name })
+                .ToList());
+        return repository;
+    }
+
 
     private static Mock<IBudgetRepository> CreateBudgetRepository(
         Budget? budget = null,
@@ -244,7 +258,7 @@ public sealed class SummarizeExpensesSpec
     public async Task HandleAsync_RepositoryFails_ShouldReturnRepositoryError()
     {
         var repository = new Mock<IExpenseRepository>();
-        var repositoryError = ExpenseError.Repository.NotFound(Guid.Empty);
+        var repositoryError = ExpenseError.Repository.NotFound(0);
         repository.Setup(r => r.GetAllAsync(It.IsAny<ExpenseFilter>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((ErrorOr<List<Expense>>)repositoryError);
         var handler = CreateHandler(repository);
@@ -262,7 +276,7 @@ public sealed class SummarizeExpensesSpec
         var repository = CreateRepositoryWithExpenses([CreateExpense("Food", 10m)]);
         var budgetRepository = CreateBudgetRepository(CreateBudget());
         var logger = new CapturingLogger<SummarizeExpenses.Handler>();
-        var handler = new SummarizeExpenses.Handler(repository.Object, budgetRepository.Object, logger);
+        var handler = new SummarizeExpenses.Handler(repository.Object, budgetRepository.Object, CreateCategoryRepository("Food").Object, logger);
 
         var result = await handler.HandleAsync(new SummarizeExpenses.Request(Month: 6, Year: 2024));
 
@@ -279,6 +293,7 @@ public sealed class SummarizeExpensesSpec
         var handler = new SummarizeExpenses.Handler(
             repository.Object,
             CreateBudgetRepository().Object,
+            CreateCategoryRepository("Food").Object,
             logger);
 
         var result = await handler.HandleAsync(new SummarizeExpenses.Request(Month: 13));
@@ -297,6 +312,32 @@ public sealed class SummarizeExpensesSpec
 
         result.IsError.Should().BeFalse();
     }
+    [Fact]
+    public async Task HandleAsync_MonthOnly_ShouldUseCurrentYearForFilterAndBudget()
+    {
+        var currentYear = DateTime.Today.Year;
+        ExpenseFilter? capturedFilter = null;
+        var repository = CreateRepositoryWithExpenses(
+            [CreateExpense("Food", 10m)],
+            filter => capturedFilter = filter);
+        var budgetRepository = CreateBudgetRepository(CreateBudget(amount: 500m));
+        var handler = CreateHandler(repository, budgetRepository);
+        var request = new SummarizeExpenses.Request(Month: 6);
+
+        var result = await handler.HandleAsync(request);
+
+        result.IsError.Should().BeFalse();
+        result.Value.Year.Should().Be(currentYear);
+        result.Value.Month.Should().Be(6);
+        result.Value.Budget.Should().NotBeNull();
+        result.Value.Remaining.Should().Be(490m);
+        result.Value.BudgetExceeded.Should().BeFalse();
+        capturedFilter!.Year.Should().Be(currentYear);
+        budgetRepository.Verify(
+            r => r.FindBudgetAsync(currentYear, 6, It.IsAny<CancellationToken>()),
+            Times.Once());
+    }
+
     #endregion
 
     private sealed class CapturingLogger<T> : ILogger<T>

@@ -11,7 +11,7 @@ public sealed class ExpenseModelsSpec
     [Fact]
     public void ExpenseModel_FromDomain_ShouldMapAllFields()
     {
-        var id = Guid.Parse("44444444-4444-4444-4444-444444444444");
+        var id = 44444444;
         var date = new DateTime(2024, 6, 15, 12, 30, 0);
         var createdAt = new DateTime(2024, 6, 15, 13, 0, 0);
         var updatedAt = new DateTime(2024, 6, 16, 9, 0, 0);

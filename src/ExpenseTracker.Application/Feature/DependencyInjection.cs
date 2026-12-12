@@ -1,14 +1,17 @@
+using ExpenseTracker.Application.Feature.Budgets;
+using ExpenseTracker.Application.Feature.Categories;
+using ExpenseTracker.Application.Feature.Expenses;
+using ExpenseTracker.Application.Feature.Exports;
+
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-
-using ExpenseTracker.Application.Feature.Budgets;
-using ExpenseTracker.Application.Feature.Expenses;
 
 namespace ExpenseTracker.Application.Feature;
 
 #region DependencyInjection
 public static class FeaturesDependencyInjection
 {
+    #region Registration
     public static IServiceCollection AddFeatures(
         this IServiceCollection services,
         IConfiguration configuration)
@@ -18,8 +21,11 @@ public static class FeaturesDependencyInjection
 
         services.AddExpenseFeatures();
         services.AddBudgetFeatures();
+        services.AddCategoryFeatures();
+        services.AddExportFeatures();
 
         return services;
     }
+    #endregion
 }
 #endregion

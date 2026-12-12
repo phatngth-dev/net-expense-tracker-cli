@@ -5,6 +5,7 @@ namespace ExpenseTracker.Application.Feature.Expenses;
 #region DependencyInjection
 public static class ExpensesDependencyInjection
 {
+    #region Registration
     public static IServiceCollection AddExpenseFeatures(
         this IServiceCollection services)
     {
@@ -15,9 +16,9 @@ public static class ExpensesDependencyInjection
         services.AddTransient<DeleteExpense.Handler>();
         services.AddTransient<ListExpenses.Handler>();
         services.AddTransient<SummarizeExpenses.Handler>();
-        services.AddTransient<ExportExpenses.Handler>();
 
         return services;
     }
+    #endregion
 }
 #endregion

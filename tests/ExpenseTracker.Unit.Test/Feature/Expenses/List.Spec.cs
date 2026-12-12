@@ -2,6 +2,8 @@ using AwesomeAssertions;
 
 using ErrorOr;
 
+using ExpenseTracker.Application.Domain.Budgets;
+using ExpenseTracker.Application.Domain.Categories;
 using ExpenseTracker.Application.Domain.Common;
 using ExpenseTracker.Application.Domain.Expenses;
 using ExpenseTracker.Application.Feature.Expenses;
@@ -17,15 +19,48 @@ public sealed class ListExpensesSpec
 {
     private static Expense CreateExpense(string category = "Food") => new()
     {
-        Id = Guid.NewGuid(),
+        Id = 42,
         Description = "Lunch",
         Amount = 12.30m,
         Date = new DateTime(2024, 6, 15),
         Category = category
     };
 
-    private static ListExpenses.Handler CreateHandler(Mock<IExpenseRepository> repository) =>
-        new(repository.Object, NullLogger<ListExpenses.Handler>.Instance);
+    private static ListExpenses.Handler CreateHandler(
+        Mock<IExpenseRepository> repository,
+        Mock<ICategoryRepository>? categoryRepository = null,
+        Mock<IBudgetRepository>? budgetRepository = null) =>
+        new(
+            repository.Object,
+            (categoryRepository ?? CreateCategoryRepository("Food", "Travel")).Object,
+            (budgetRepository ?? CreateBudgetRepository()).Object,
+            NullLogger<ListExpenses.Handler>.Instance);
+
+    private static Mock<IBudgetRepository> CreateBudgetRepository()
+    {
+        var repository = new Mock<IBudgetRepository>();
+        ErrorOr<Budget?> missing = (Budget?)null;
+        repository.Setup(r => r.FindBudgetAsync(
+                It.IsAny<int>(),
+                It.IsAny<int>(),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(missing);
+        repository.Setup(r => r.GetByIdAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((ErrorOr<Budget>)BudgetError.Repository.NotFoundById(99));
+        return repository;
+    }
+
+
+    private static Mock<ICategoryRepository> CreateCategoryRepository(params string[] names)
+    {
+        var repository = new Mock<ICategoryRepository>();
+        repository.Setup(r => r.GetAllAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync((ErrorOr<List<Category>>)names
+                .Select(name => new Category { Id = 42, Name = name })
+                .ToList());
+        return repository;
+    }
+
 
     private static Mock<IExpenseRepository> CreateRepositoryWithExpenses(
         List<Expense> expenses,
@@ -113,7 +148,7 @@ public sealed class ListExpensesSpec
     public async Task HandleAsync_RepositoryFails_ShouldReturnRepositoryError()
     {
         var repository = new Mock<IExpenseRepository>();
-        var repositoryError = ExpenseError.Repository.NotFound(Guid.Empty);
+        var repositoryError = ExpenseError.Repository.NotFound(0);
         repository.Setup(r => r.GetAllAsync(It.IsAny<ExpenseFilter>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((ErrorOr<List<Expense>>)repositoryError);
         var handler = CreateHandler(repository);
@@ -130,7 +165,7 @@ public sealed class ListExpensesSpec
     {
         var repository = CreateRepositoryWithExpenses([CreateExpense()]);
         var logger = new CapturingLogger<ListExpenses.Handler>();
-        var handler = new ListExpenses.Handler(repository.Object, logger);
+        var handler = new ListExpenses.Handler(repository.Object, CreateCategoryRepository("Food", "Travel").Object, CreateBudgetRepository().Object, logger);
 
         var result = await handler.HandleAsync(new ListExpenses.Request(Month: 6, Year: 2024));
 
@@ -144,7 +179,7 @@ public sealed class ListExpensesSpec
     {
         var repository = new Mock<IExpenseRepository>();
         var logger = new CapturingLogger<ListExpenses.Handler>();
-        var handler = new ListExpenses.Handler(repository.Object, logger);
+        var handler = new ListExpenses.Handler(repository.Object, CreateCategoryRepository("Food", "Travel").Object, CreateBudgetRepository().Object, logger);
 
         var result = await handler.HandleAsync(new ListExpenses.Request(Month: 13));
 
@@ -161,6 +196,26 @@ public sealed class ListExpensesSpec
         var result = ListExpenses.Handler.ValidateRequest(new ListExpenses.Request());
 
         result.IsError.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task HandleAsync_CategoryId_ShouldFilterByResolvedCategoryName()
+    {
+        ExpenseFilter? capturedFilter = null;
+        var categoryRepository = new Mock<ICategoryRepository>();
+        categoryRepository.Setup(r => r.GetByIdAsync(7, It.IsAny<CancellationToken>()))
+            .ReturnsAsync((ErrorOr<Category>)new Category { Id = 7, Name = "Food" });
+        var repository = CreateRepositoryWithExpenses(
+            [CreateExpense()],
+            filter => capturedFilter = filter);
+        var handler = CreateHandler(repository, categoryRepository);
+        var request = new ListExpenses.Request(CategoryId: 7);
+
+        var result = await handler.HandleAsync(request);
+
+        result.IsError.Should().BeFalse();
+        capturedFilter.Should().NotBeNull();
+        capturedFilter!.Category.Should().Be("Food");
     }
     #endregion
 

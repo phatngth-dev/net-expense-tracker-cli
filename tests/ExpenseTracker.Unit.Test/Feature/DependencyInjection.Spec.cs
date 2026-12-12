@@ -1,10 +1,13 @@
 using AwesomeAssertions;
 
 using ExpenseTracker.Application.Domain.Budgets;
+using ExpenseTracker.Application.Domain.Categories;
 using ExpenseTracker.Application.Domain.Expenses;
 using ExpenseTracker.Application.Feature;
 using ExpenseTracker.Application.Feature.Budgets;
+using ExpenseTracker.Application.Feature.Categories;
 using ExpenseTracker.Application.Feature.Expenses;
+using ExpenseTracker.Application.Feature.Exports;
 
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -22,6 +25,7 @@ public sealed class FeaturesDependencyInjectionSpec
         services.AddLogging();
         services.AddSingleton<IExpenseRepository>(new Mock<IExpenseRepository>().Object);
         services.AddSingleton<IBudgetRepository>(new Mock<IBudgetRepository>().Object);
+        services.AddSingleton<ICategoryRepository>(new Mock<ICategoryRepository>().Object);
         return services;
     }
 
@@ -48,6 +52,11 @@ public sealed class FeaturesDependencyInjectionSpec
         provider.GetRequiredService<UpdateBudget.Handler>().Should().NotBeNull();
         provider.GetRequiredService<RemoveBudget.Handler>().Should().NotBeNull();
         provider.GetRequiredService<SummarizeBudgets.Handler>().Should().NotBeNull();
+        provider.GetRequiredService<AddCategory.Handler>().Should().NotBeNull();
+        provider.GetRequiredService<ListCategories.Handler>().Should().NotBeNull();
+        provider.GetRequiredService<UpdateCategory.Handler>().Should().NotBeNull();
+        provider.GetRequiredService<DeleteCategory.Handler>().Should().NotBeNull();
+        provider.GetRequiredService<SummarizeCategories.Handler>().Should().NotBeNull();
     }
 
     [Fact]

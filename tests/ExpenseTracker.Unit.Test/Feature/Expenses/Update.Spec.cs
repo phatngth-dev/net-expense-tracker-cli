@@ -2,6 +2,8 @@ using AwesomeAssertions;
 
 using ErrorOr;
 
+using ExpenseTracker.Application.Domain.Budgets;
+using ExpenseTracker.Application.Domain.Categories;
 using ExpenseTracker.Application.Domain.Expenses;
 using ExpenseTracker.Application.Feature.Expenses;
 
@@ -14,7 +16,7 @@ namespace ExpenseTracker.Unit.Test.Feature.Expenses;
 
 public sealed class UpdateExpenseSpec
 {
-    private static readonly Guid ExpenseId = Guid.Parse("22222222-2222-2222-2222-222222222222");
+    private static readonly int ExpenseId = 22222222;
     private static readonly DateTime ExistingDate = new(2024, 6, 15, 12, 30, 0);
     private static readonly DateTime ExistingCreatedAt = new(2024, 6, 15, 13, 0, 0);
 
@@ -29,13 +31,46 @@ public sealed class UpdateExpenseSpec
         UpdatedAt = ExistingCreatedAt
     };
 
-    private static UpdateExpense.Handler CreateHandler(Mock<IExpenseRepository> repository) =>
-        new(repository.Object, NullLogger<UpdateExpense.Handler>.Instance);
+    private static UpdateExpense.Handler CreateHandler(
+        Mock<IExpenseRepository> repository,
+        Mock<ICategoryRepository>? categoryRepository = null,
+        Mock<IBudgetRepository>? budgetRepository = null) =>
+        new(
+            repository.Object,
+            (categoryRepository ?? CreateCategoryRepository("Food", "Travel")).Object,
+            (budgetRepository ?? CreateBudgetRepository()).Object,
+            NullLogger<UpdateExpense.Handler>.Instance);
+
+    private static Mock<IBudgetRepository> CreateBudgetRepository()
+    {
+        var repository = new Mock<IBudgetRepository>();
+        ErrorOr<Budget?> missing = (Budget?)null;
+        repository.Setup(r => r.FindBudgetAsync(
+                It.IsAny<int>(),
+                It.IsAny<int>(),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(missing);
+        repository.Setup(r => r.GetByIdAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((ErrorOr<Budget>)BudgetError.Repository.NotFoundById(99));
+        return repository;
+    }
+
+
+    private static Mock<ICategoryRepository> CreateCategoryRepository(params string[] names)
+    {
+        var repository = new Mock<ICategoryRepository>();
+        repository.Setup(r => r.GetAllAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync((ErrorOr<List<Category>>)names
+                .Select(name => new Category { Id = 42, Name = name })
+                .ToList());
+        return repository;
+    }
+
 
     private static void SetupExisting(
         Mock<IExpenseRepository> repository,
         Expense existing) =>
-        repository.Setup(r => r.GetByIdAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
+        repository.Setup(r => r.GetByIdAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((ErrorOr<Expense>)existing);
 
     private static Mock<IExpenseRepository> CreateRepositoryWithExisting(
@@ -123,14 +158,14 @@ public sealed class UpdateExpenseSpec
     {
         var repository = new Mock<IExpenseRepository>();
         var handler = CreateHandler(repository);
-        var request = new UpdateExpense.Request { Id = Guid.Empty, Description = "Dinner" };
+        var request = new UpdateExpense.Request { Id = 0, Description = "Dinner" };
 
         var result = await handler.HandleAsync(request);
 
         result.IsError.Should().BeTrue();
         result.FirstError.Code.Should().Be(ExpenseError.Id.Invalid.Code);
         repository.Verify(
-            r => r.GetByIdAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()),
+            r => r.GetByIdAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()),
             Times.Never());
         VerifyUpdateCalled(repository, Times.Never());
     }
@@ -139,7 +174,7 @@ public sealed class UpdateExpenseSpec
     public async Task HandleAsync_NotFound_ShouldReturnNotFoundError()
     {
         var repository = new Mock<IExpenseRepository>();
-        repository.Setup(r => r.GetByIdAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
+        repository.Setup(r => r.GetByIdAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((ErrorOr<Expense>)ExpenseError.Repository.NotFound(ExpenseId));
         var handler = CreateHandler(repository);
         var request = new UpdateExpense.Request { Id = ExpenseId, Description = "Dinner" };
@@ -188,7 +223,7 @@ public sealed class UpdateExpenseSpec
     {
         var repository = CreateRepositoryWithExisting(CreateExisting());
         var logger = new CapturingLogger<UpdateExpense.Handler>();
-        var handler = new UpdateExpense.Handler(repository.Object, logger);
+        var handler = new UpdateExpense.Handler(repository.Object, CreateCategoryRepository("Food", "Travel").Object, CreateBudgetRepository().Object, logger);
         var request = new UpdateExpense.Request { Id = ExpenseId, Description = "Dinner" };
 
         var result = await handler.HandleAsync(request);
@@ -203,7 +238,7 @@ public sealed class UpdateExpenseSpec
     {
         var repository = CreateRepositoryWithExisting(CreateExisting());
         var logger = new CapturingLogger<UpdateExpense.Handler>();
-        var handler = new UpdateExpense.Handler(repository.Object, logger);
+        var handler = new UpdateExpense.Handler(repository.Object, CreateCategoryRepository("Food", "Travel").Object, CreateBudgetRepository().Object, logger);
         var request = new UpdateExpense.Request { Id = ExpenseId, Amount = 10.999m };
 
         var result = await handler.HandleAsync(request);
@@ -239,12 +274,85 @@ public sealed class UpdateExpenseSpec
     [Fact]
     public void ValidateRequest_EmptyId_ShouldReturnInvalidError()
     {
-        var request = new UpdateExpense.Request { Id = Guid.Empty, Amount = 20m };
+        var request = new UpdateExpense.Request { Id = 0, Amount = 20m };
 
         var result = UpdateExpense.Handler.ValidateRequest(request);
 
         result.IsError.Should().BeTrue();
         result.FirstError.Code.Should().Be(ExpenseError.Id.Invalid.Code);
+    }
+    [Fact]
+    public async Task HandleAsync_UnknownCategory_ShouldReturnNotFoundWithoutUpdating()
+    {
+        var repository = CreateRepositoryWithExisting(CreateExisting());
+        var handler = CreateHandler(repository);
+        var request = new UpdateExpense.Request { Id = ExpenseId, Category = "Unknown" };
+
+        var result = await handler.HandleAsync(request);
+
+        result.IsError.Should().BeTrue();
+        result.FirstError.Code.Should().Be(CategoryError.Name.NotFound("Unknown").Code);
+        VerifyUpdateCalled(repository, Times.Never());
+    }
+
+
+    [Fact]
+    public async Task HandleAsync_UnknownCategoryId_ShouldReturnNotFoundWithoutUpdating()
+    {
+        var categoryRepository = new Mock<ICategoryRepository>();
+        categoryRepository.Setup(r => r.GetByIdAsync(99, It.IsAny<CancellationToken>()))
+            .ReturnsAsync((ErrorOr<Category>)CategoryError.Repository.NotFound(99));
+        var repository = CreateRepositoryWithExisting(CreateExisting());
+        var handler = CreateHandler(repository, categoryRepository);
+        var request = new UpdateExpense.Request { Id = ExpenseId, CategoryId = 99 };
+
+        var result = await handler.HandleAsync(request);
+
+        result.IsError.Should().BeTrue();
+        result.FirstError.Code.Should().Be(CategoryError.Repository.NotFound(99).Code);
+        VerifyUpdateCalled(repository, Times.Never());
+    }
+
+    [Fact]
+    public async Task HandleAsync_ExplicitBudgetId_ShouldAssignBudget()
+    {
+        var budgetRepository = new Mock<IBudgetRepository>();
+        budgetRepository.Setup(r => r.GetByIdAsync(7, It.IsAny<CancellationToken>()))
+            .ReturnsAsync((ErrorOr<Budget>)new Budget { Id = 7, Year = 2024, Month = 6, Amount = 500m });
+        var existing = CreateExisting();
+        Expense? updatedExpense = null;
+        var repository = CreateRepositoryWithExisting(existing, expense => updatedExpense = expense);
+        var handler = CreateHandler(repository, budgetRepository: budgetRepository);
+        var request = new UpdateExpense.Request { Id = ExpenseId, BudgetId = 7 };
+
+        var result = await handler.HandleAsync(request);
+
+        result.IsError.Should().BeFalse();
+        updatedExpense!.BudgetId.Should().Be(7);
+        VerifyUpdateCalled(repository, Times.Once());
+    }
+
+    [Fact]
+    public async Task HandleAsync_BudgetIdZero_ShouldClearAndAutoAssignForResultingPeriod()
+    {
+        var existing = CreateExisting();
+        existing.BudgetId = 9;
+        Expense? updatedExpense = null;
+        var repository = CreateRepositoryWithExisting(existing, expense => updatedExpense = expense);
+        var budgetRepository = new Mock<IBudgetRepository>();
+        budgetRepository.Setup(r => r.FindBudgetAsync(
+                2024,
+                6,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync((ErrorOr<Budget?>)new Budget { Id = 7, Year = 2024, Month = 6, Amount = 500m });
+        var handler = CreateHandler(repository, budgetRepository: budgetRepository);
+        var request = new UpdateExpense.Request { Id = ExpenseId, BudgetId = 0 };
+
+        var result = await handler.HandleAsync(request);
+
+        result.IsError.Should().BeFalse();
+        updatedExpense!.BudgetId.Should().Be(7);
+        VerifyUpdateCalled(repository, Times.Once());
     }
     #endregion
 

@@ -24,6 +24,7 @@ public static class RemoveBudget
         ILogger<Handler> logger
         )
     {
+        #region HandleAsync
         public async Task<ErrorOr<Deleted>> HandleAsync(
             Request request,
             CancellationToken cancellationToken = default)
@@ -44,11 +45,14 @@ public static class RemoveBudget
                 .ElseDo(errors => logger.LogBudgetDeleteFailure(request.Year, request.Month, errors.FormatErrors()));
         }
 
+        #endregion
+        #region Validation
         public static ErrorOr<Success> ValidateRequest(Request request)
         {
             return CalendarValidation.ValidateYear(request.Year)
                 .Then(_ => CalendarValidation.ValidateMonth(request.Month));
         }
+        #endregion
     }
     #endregion
 }

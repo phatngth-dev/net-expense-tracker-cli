@@ -20,6 +20,7 @@ public static class SummarizeBudgets
         ILogger<Handler> logger
         )
     {
+        #region HandleAsync
         public async Task<ErrorOr<BudgetSummary>> HandleAsync(
             Request request,
             CancellationToken cancellationToken = default)
@@ -40,11 +41,15 @@ public static class SummarizeBudgets
                 .ElseDo(errors => logger.LogBudgetSummaryFailure(errors.FormatErrors()));
         }
 
+        #endregion
+        #region Validation
         public static ErrorOr<Success> ValidateRequest(Request request) =>
             request.Year is null
                 ? Result.Success
                 : CalendarValidation.ValidateYear(request.Year);
 
+        #endregion
+        #region Summarize
         private static ErrorOr<BudgetSummary> Summarize(List<Budget> budgets, Request request)
         {
             var filtered = budgets
@@ -60,6 +65,7 @@ public static class SummarizeBudgets
                 filtered.Count,
                 filtered
                     .Select(budget => new MonthlyBudgetSummary(
+                        budget.Id,
                         budget.Year,
                         budget.Month,
                         budget.Amount))
@@ -67,6 +73,7 @@ public static class SummarizeBudgets
                 request.Year,
                 filtered.Count == 0 ? null : total / filtered.Count);
         }
+        #endregion
     }
     #endregion
 }

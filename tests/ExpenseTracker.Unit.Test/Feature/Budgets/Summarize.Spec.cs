@@ -55,9 +55,9 @@ public sealed class SummarizeBudgetsSpec
         result.Value.Year.Should().BeNull();
         result.Value.Average.Should().Be(300m);
         result.Value.ByMonth.Should().HaveCount(3);
-        result.Value.ByMonth[0].Should().Be(new MonthlyBudgetSummary(2024, 6, 500m));
-        result.Value.ByMonth[1].Should().Be(new MonthlyBudgetSummary(2024, 7, 300m));
-        result.Value.ByMonth[2].Should().Be(new MonthlyBudgetSummary(2025, 1, 100m));
+        result.Value.ByMonth[0].Should().Be(new MonthlyBudgetSummary(0, 2024, 6, 500m));
+        result.Value.ByMonth[1].Should().Be(new MonthlyBudgetSummary(0, 2024, 7, 300m));
+        result.Value.ByMonth[2].Should().Be(new MonthlyBudgetSummary(0, 2025, 1, 100m));
         repository.Verify(r => r.GetBudgetsAsync(It.IsAny<CancellationToken>()), Times.Once());
     }
 
