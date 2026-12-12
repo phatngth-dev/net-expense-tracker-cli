@@ -1,0 +1,128 @@
+name: CI
+
+# Free-tier friendly: one Ubuntu runner on every push/PR, optional Windows
+# compatibility run only on main. macOS is intentionally not in the matrix.
+on:
+  push:
+    branches:
+      - main
+      - develop
+      - dev
+    paths-ignore:
+      - "**/*.md"
+      - docs/**
+      - .github/dependabot.yml
+      - .github/release.yml
+  pull_request:
+    branches:
+      - main
+      - develop
+      - dev
+    paths-ignore:
+      - "**/*.md"
+      - docs/**
+      - .github/dependabot.yml
+      - .github/release.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
+
+jobs:
+  build-test:
+    name: build-test
+    runs-on: ubuntu-latest
+    # Observed warm runs finish in ~1-2 min; 10 min leaves headroom for a
+    # cold NuGet cache without burning free-tier minutes on a hang.
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 11.0.x
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/*.csproj', 'global.json') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
+
+      # All build/test steps go through the Makefile, so local and CI
+      # commands cannot drift apart. Makefile is the sole task runner.
+      - name: Restore tools and packages
+        run: make restore
+
+      - name: Verify formatting
+        run: make format
+
+      - name: Build
+        run: make build
+
+      - name: Test with coverage (90% line / 75% branch gate)
+        run: make coverage
+
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: artifacts/coverage/coverage.xml
+          if-no-files-found: warn
+          retention-days: 3
+
+  windows-smoke:
+    name: windows-smoke
+    # Run only when a main-branch push or a manual dispatch can justify the
+    # extra Windows minutes.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'push' && github.ref == 'refs/heads/main')
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 11.0.x
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/*.csproj', 'global.json') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
+
+      # Windows runners ship no GNU Make, so install it via Chocolatey and
+      # drive the same Makefile targets as the Ubuntu job. Make's SHELL is
+      # overridden to Git Bash because /bin/bash does not exist on Windows.
+      - name: Install GNU Make
+        shell: pwsh
+        run: choco install -y make --no-progress
+
+      - name: Restore
+        shell: bash
+        run: make SHELL='C:/Program Files/Git/bin/bash.exe' restore
+
+      - name: Build
+        shell: bash
+        run: make SHELL='C:/Program Files/Git/bin/bash.exe' build
+
+      - name: Test
+        shell: bash
+        run: make SHELL='C:/Program Files/Git/bin/bash.exe' test

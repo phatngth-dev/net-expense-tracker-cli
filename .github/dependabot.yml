@@ -1,0 +1,58 @@
+# Dependabot is tuned for GitHub's free tier: monthly schedules, grouped
+# minor/patch updates (one PR per group instead of one per package), majors
+# opened individually for review, at most one open PR per ecosystem config,
+# and Conventional-Commit PR titles so updates land in the right
+# release-notes/changelog section. Labels feed .github/release.yml.
+version: 2
+updates:
+  - package-ecosystem: nuget
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 1
+    labels:
+      - dependencies
+      - nuget
+    commit-message:
+      prefix: "chore(deps)"
+    groups:
+      microsoft-extensions:
+        patterns:
+          - Microsoft.Extensions.*
+        update-types:
+          - minor
+          - patch
+      test-stack:
+        patterns:
+          - xunit*
+          - AwesomeAssertions
+          - Microsoft.NET.Test.Sdk
+          - Moq
+        update-types:
+          - minor
+          - patch
+      runtime:
+        patterns:
+          - ErrorOr
+          - System.CommandLine
+        update-types:
+          - minor
+          - patch
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 1
+    labels:
+      - dependencies
+      - github-actions
+    commit-message:
+      prefix: "ci(deps)"
+    groups:
+      github-actions:
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch

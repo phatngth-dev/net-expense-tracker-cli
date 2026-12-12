@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Configuration>
+  <CodeCoverage>
+    <ModulePaths>
+      <Include>
+        <ModulePath>.*ExpenseTracker\.Application\.dll$</ModulePath>
+        <ModulePath>.*expense-cli\.dll$</ModulePath>
+      </Include>
+      <Exclude>
+        <ModulePath>.*Test\.dll$</ModulePath>
+      </Exclude>
+    </ModulePaths>
+  </CodeCoverage>
+</Configuration>

@@ -1,0 +1,186 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to release, without the v prefix (for example 1.0.0)
+        required: true
+        default: 1.0.0
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
+
+jobs:
+  verify:
+    name: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      tag: ${{ steps.release.outputs.tag }}
+      version: ${{ steps.release.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 11.0.x
+
+      - name: Resolve version
+        id: release
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "push" ]; then
+            tag="${GITHUB_REF_NAME}"
+          else
+            tag="v${{ inputs.version }}"
+          fi
+
+          echo "tag=${tag}" >> "$GITHUB_OUTPUT"
+          echo "version=${tag#v}" >> "$GITHUB_OUTPUT"
+
+      - name: Restore
+        run: make restore
+
+      - name: Build
+        run: make build VERSION=${{ steps.release.outputs.version }}
+
+      - name: Test
+        run: make test
+
+  publish-binaries:
+    name: publish (${{ matrix.rid }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    needs: verify
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - rid: linux-x64
+            archive: tar.gz
+          - rid: osx-arm64
+            archive: tar.gz
+          - rid: win-x64
+            archive: zip
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 11.0.x
+
+      - name: Publish ${{ matrix.rid }}
+        run: make publish RID=${{ matrix.rid }} VERSION=${{ needs.verify.outputs.version }}
+
+      - name: Archive ${{ matrix.rid }}
+        shell: bash
+        env:
+          VERSION: ${{ needs.verify.outputs.version }}
+        run: |
+          mkdir -p artifacts
+
+          if [ "${{ matrix.archive }}" = "zip" ]; then
+            (cd "staging/${{ matrix.rid }}" && zip -qr "$GITHUB_WORKSPACE/artifacts/expense-cli-${VERSION}-${{ matrix.rid }}.zip" .)
+          else
+            tar -czf "artifacts/expense-cli-${VERSION}-${{ matrix.rid }}.tar.gz" -C "staging/${{ matrix.rid }}" .
+          fi
+
+          ls -lh artifacts
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: expense-cli-${{ matrix.rid }}
+          path: artifacts/*
+          if-no-files-found: error
+          # Intermediate artifacts exist only to feed create-release in the
+          # same run; 1 day is plenty and minimises artifact storage.
+          retention-days: 1
+
+  create-release:
+    name: create-release
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    needs:
+      - verify
+      - publish-binaries
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - name: Generate checksums
+        shell: bash
+        run: |
+          cd artifacts
+          sha256sum -- * > SHA256SUMS
+          cat SHA256SUMS
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ needs.verify.outputs.tag }}
+        shell: bash
+        run: |
+          gh release create "${TAG}" artifacts/* \
+            --repo "${GITHUB_REPOSITORY}" \
+            --target "${GITHUB_SHA}" \
+            --title "expense-cli ${TAG}" \
+            --generate-notes
+
+  update-changelog:
+    name: update-changelog
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    needs:
+      - verify
+      - create-release
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 11.0.x
+
+      - name: Generate changelog section and manual page
+        run: make changelog VERSION=${{ needs.verify.outputs.version }}
+
+      # The bot push uses GITHUB_TOKEN, which does not trigger workflows,
+      # so maintaining the changelog costs no CI minutes. workflow_dispatch
+      # is exempt from that rule, so explicitly redeploy Pages afterwards to
+      # publish the regenerated docs/changelog.html in the same release run.
+      - name: Commit changelog to main and redeploy Pages
+        shell: bash
+        env:
+          TAG: ${{ needs.verify.outputs.tag }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if git diff --quiet; then
+            echo "Changelog unchanged; nothing to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "chore(release): add changelog for ${TAG}"
+          git push origin HEAD:main
+          gh workflow run pages.yml --ref main --repo "${GITHUB_REPOSITORY}"

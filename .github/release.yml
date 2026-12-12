@@ -1,0 +1,34 @@
+# Auto-generated release notes config (used by `gh release create --generate-notes`
+# in release.yml). PR titles follow Conventional Commits; labels refine grouping.
+changelog:
+  exclude:
+    labels:
+      - ignore-for-release
+  categories:
+    - title: Features
+      labels:
+        - feature
+        - enhancement
+    - title: Bug Fixes
+      labels:
+        - bug
+        - fix
+    - title: Documentation
+      labels:
+        - documentation
+        - docs
+    - title: Tests
+      labels:
+        - test
+        - tests
+    - title: Dependencies
+      labels:
+        - dependencies
+    - title: Build & CI/CD
+      labels:
+        - ci
+        - build
+        - github-actions
+    - title: Other Changes
+      labels:
+        - "*"
