@@ -13,7 +13,7 @@ SLN := net-expense-tracker-cli.slnx
 COVERAGE_DIR := artifacts/coverage
 COVERAGE_FILE := $(COVERAGE_DIR)/coverage.xml
 
-.PHONY: help sdk-version restore format format-fix build run test coverage ci clean publish smoke changelog
+.PHONY: help sdk-version restore format format-fix build run test coverage ci clean publish smoke
 
 help: ## Show available targets
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-12s %s\n", $$1, $$2}'
@@ -68,9 +68,6 @@ publish: ## Publish a self-contained single-file CLI for RID (used by release wo
 		-p:DebugSymbols=false \
 		-p:Version=$(VERSION) \
 		-o staging/$(RID)
-
-changelog: ## Update CHANGELOG.md and docs/changelog.html for VERSION from Conventional Commits since last tag
-	dotnet run scripts/update-changelog.cs -- --version $(VERSION)
 
 smoke: build ## End-to-end CLI smoke test against a temporary data directory (Unix shells)
 	@set -e; \
