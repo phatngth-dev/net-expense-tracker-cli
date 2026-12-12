@@ -1,0 +1,25 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\ExpenseTracker.Application\ExpenseTracker.Application.csproj" />
+  </ItemGroup>
+
+<PropertyGroup>
+  <OutputType>Exe</OutputType>
+  <TargetFramework>net11.0</TargetFramework>
+  <ImplicitUsings>enable</ImplicitUsings>
+  <Nullable>enable</Nullable>
+  <AssemblyName>expense-cli</AssemblyName>          <!-- binary will be named expense-cli -->
+  <RootNamespace>ExpenseTracker.Cli</RootNamespace>
+  <IsPackable>false</IsPackable>
+  <Description>A cross-platform .NET expense tracker CLI with JSON storage, categories, monthly budgets and CSV export.</Description>
+</PropertyGroup>
+  
+<ItemGroup>
+  <PackageReference Include="System.CommandLine" Version="3.0.1" />
+</ItemGroup>
+<ItemGroup>
+  <ProjectReference Include="..\ExpenseTracker.Application\ExpenseTracker.Application.csproj" />
+</ItemGroup>
+
+</Project>
