@@ -6,12 +6,15 @@ namespace ExpenseTracker.Application.Domain.Expenses;
 
 public static class ExpenseError
 {
+    #region Id
     public static class Id
     {
         public static readonly Error Invalid = Error.Validation(
             code: "Expense.Id.Invalid",
             description: "Expense ID is invalid.");
     }
+    #endregion
+    #region Description
     public static class Description
     {
         public static readonly Error EmptyError = Error.Validation(
@@ -21,6 +24,8 @@ public static class ExpenseError
             code: "Expense.Description.Length",
             description: $"Expense description must be at most {ExpenseConstraint.Description.Length.Max} characters.");
     }
+    #endregion
+    #region Amount
     public static class Amount
     {
         public static readonly Error EmptyError = Error.Validation(
@@ -36,12 +41,16 @@ public static class ExpenseError
             description: $"Expense amount must have at most {ExpenseConstraint.Amount.DecimalPlaces} decimal places.");
 
     }
+    #endregion
+    #region Category
     public static class Category
     {
         public static readonly Error LengthError = Error.Validation(
             code: "Expense.Category.Length",
             description: $"Expense category must be between {ExpenseConstraint.Category.Length.Min} and {ExpenseConstraint.Category.Length.Max} characters.");
     }
+    #endregion
+    #region Update
     public static class Update
     {
         public static readonly Error NoFieldsError = Error.Validation(
@@ -49,6 +58,8 @@ public static class ExpenseError
             description: "At least one field must be provided.");
     }
 
+    #endregion
+    #region Repository
     public static class Repository
     {
         public static Error NotFound(Guid id) => Error.NotFound(
@@ -59,4 +70,5 @@ public static class ExpenseError
             code: "Expense.Repository.AlreadyExists",
             description: $"Expense with ID {id} already exists.");
     }
+    #endregion
 }

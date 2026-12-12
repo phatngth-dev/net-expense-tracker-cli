@@ -10,8 +10,11 @@ public sealed record ExpenseFilter(
     int? Day = null,
     string? Category = null)
 {
+    #region Properties
     public static ExpenseFilter All { get; } = new();
 
+    #endregion
+    #region Methods
     public ErrorOr<bool> Matches(Expense expense)
     {
         // Null criteria mean "no filter", so only validate set values.
@@ -54,4 +57,5 @@ public sealed record ExpenseFilter(
 
         return matches;
     }
+    #endregion
 }

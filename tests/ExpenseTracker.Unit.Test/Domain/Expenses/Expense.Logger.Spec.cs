@@ -4,12 +4,13 @@ using ExpenseTracker.Application.Domain.Expenses;
 
 using Microsoft.Extensions.Logging.Abstractions;
 
-namespace ExpenseTracker.Unit.Test.Domain;
+namespace ExpenseTracker.Unit.Test.Domain.Expenses;
 
 public sealed class ExpenseLoggerSpec
 {
     private static readonly Guid ExpenseId = Guid.Parse("88888888-8888-8888-8888-888888888888");
 
+    #region Tests
     [Fact]
     public void LogExpenseCreationSuccess_ShouldNotThrow()
     {
@@ -52,4 +53,5 @@ public sealed class ExpenseLoggerSpec
 
         act.Should().NotThrow();
     }
+    #endregion
 }

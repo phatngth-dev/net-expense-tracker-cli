@@ -7,6 +7,7 @@ namespace ExpenseTracker.Application.Domain.Expenses;
 [ExcludeFromCodeCoverage]
 public static partial class ExpenseLogger
 {
+    #region Creation
     [LoggerMessage(
         EventId = 2001,
         Level = LogLevel.Information,
@@ -24,6 +25,8 @@ public static partial class ExpenseLogger
         this ILogger logger,
         string errors);
 
+    #endregion
+    #region Update
     [LoggerMessage(
         EventId = 2003,
         Level = LogLevel.Information,
@@ -41,6 +44,8 @@ public static partial class ExpenseLogger
         Guid expenseId,
         string errors);
 
+    #endregion
+    #region Delete
     [LoggerMessage(
         EventId = 2005,
         Level = LogLevel.Information,
@@ -58,6 +63,8 @@ public static partial class ExpenseLogger
         Guid expenseId,
         string errors);
 
+    #endregion
+    #region List
     [LoggerMessage(
         EventId = 2007,
         Level = LogLevel.Information,
@@ -77,6 +84,8 @@ public static partial class ExpenseLogger
         this ILogger logger,
         string errors);
 
+    #endregion
+    #region Summary
     [LoggerMessage(
         EventId = 2009,
         Level = LogLevel.Information,
@@ -96,4 +105,5 @@ public static partial class ExpenseLogger
     public static partial void LogExpenseSummaryFailure(
         this ILogger logger,
         string errors);
+    #endregion
 }

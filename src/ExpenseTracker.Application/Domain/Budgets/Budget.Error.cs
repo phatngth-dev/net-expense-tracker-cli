@@ -4,6 +4,7 @@ namespace ExpenseTracker.Application.Domain.Budgets;
 
 public static class BudgetError
 {
+    #region Amount
     public static class Amount
     {
         public static readonly Error EmptyError = Error.Validation(
@@ -19,10 +20,13 @@ public static class BudgetError
             description: $"Budget amount must have at most {BudgetConstraint.Amount.DecimalPlaces} decimal places.");
     }
 
+    #endregion
+    #region Repository
     public static class Repository
     {
         public static Error NotFound(int year, int month) => Error.NotFound(
             code: "Budget.Repository.NotFound",
             description: $"Budget for year {year}, month {month} was not found.");
     }
+    #endregion
 }

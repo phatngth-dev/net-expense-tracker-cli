@@ -7,6 +7,7 @@ namespace ExpenseTracker.Application.Domain.Budgets;
 [ExcludeFromCodeCoverage]
 public static partial class BudgetLogger
 {
+    #region Set
     [LoggerMessage(
         EventId = 3001,
         Level = LogLevel.Information,
@@ -27,6 +28,8 @@ public static partial class BudgetLogger
         int month,
         string errors);
 
+    #endregion
+    #region Delete
     [LoggerMessage(
         EventId = 3003,
         Level = LogLevel.Information,
@@ -46,6 +49,8 @@ public static partial class BudgetLogger
         int month,
         string errors);
 
+    #endregion
+    #region List
     [LoggerMessage(
         EventId = 3005,
         Level = LogLevel.Information,
@@ -62,6 +67,8 @@ public static partial class BudgetLogger
         this ILogger logger,
         string errors);
 
+    #endregion
+    #region Status
     [LoggerMessage(
         EventId = 3007,
         Level = LogLevel.Information,
@@ -84,4 +91,5 @@ public static partial class BudgetLogger
         int year,
         int month,
         string errors);
+    #endregion
 }

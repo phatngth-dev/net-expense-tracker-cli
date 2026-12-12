@@ -4,7 +4,7 @@ using ErrorOr;
 
 using ExpenseTracker.Application.Domain.Expenses;
 
-namespace ExpenseTracker.Unit.Test.Domain;
+namespace ExpenseTracker.Unit.Test.Domain.Expenses;
 
 public sealed class ExpenseErrorSpec
 {

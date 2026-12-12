@@ -4,6 +4,7 @@ namespace ExpenseTracker.Application.Domain.Expenses;
 
 public interface IExpenseRepository
 {
+    #region Methods
     Task<ErrorOr<List<Expense>>> GetAllAsync(
         ExpenseFilter filter,
         CancellationToken cancellationToken = default);
@@ -23,4 +24,5 @@ public interface IExpenseRepository
     Task<ErrorOr<Deleted>> DeleteAsync(
         Guid id,
         CancellationToken cancellationToken = default);
+    #endregion
 }

@@ -4,6 +4,7 @@ namespace ExpenseTracker.Application.Domain.Common;
 
 public static class CalendarValidation
 {
+    #region Year
     public static ErrorOr<Success> ValidateYear(int? year)
     {
         if (year is null || year < CalendarConstraint.Year.Min || year > CalendarConstraint.Year.Max)
@@ -13,6 +14,8 @@ public static class CalendarValidation
         return Result.Success;
     }
 
+    #endregion
+    #region Month
     public static ErrorOr<Success> ValidateMonth(int? month)
     {
         if (month is null || month < CalendarConstraint.Month.Min || month > CalendarConstraint.Month.Max)
@@ -22,6 +25,8 @@ public static class CalendarValidation
         return Result.Success;
     }
 
+    #endregion
+    #region Day
     public static ErrorOr<Success> ValidateDay(int? day)
     {
         if (day is null || day < CalendarConstraint.Day.Min || day > CalendarConstraint.Day.Max)
@@ -31,6 +36,8 @@ public static class CalendarValidation
         return Result.Success;
     }
 
+    #endregion
+    #region Date
     public static ErrorOr<Success> ValidateDate(DateOnly? date)
     {
         return date switch
@@ -40,4 +47,5 @@ public static class CalendarValidation
             _ => Result.Success
         };
     }
+    #endregion
 }

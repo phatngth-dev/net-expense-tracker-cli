@@ -6,6 +6,7 @@ namespace ExpenseTracker.Application.Domain.Budgets;
 
 public static class BudgetValidation
 {
+    #region Amount
     public static ErrorOr<Success> ValidateAmount(decimal? amount)
     {
         return amount switch
@@ -19,6 +20,8 @@ public static class BudgetValidation
         };
     }
 
+    #endregion
+    #region Validate
     public static ErrorOr<Success> Validate(Budget budget)
     {
         var yearResult = CalendarValidation.ValidateYear(budget.Year);
@@ -35,4 +38,5 @@ public static class BudgetValidation
 
         return ValidateAmount(budget.Amount);
     }
+    #endregion
 }

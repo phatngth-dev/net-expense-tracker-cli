@@ -2,6 +2,7 @@ namespace ExpenseTracker.Application.Domain.Budgets;
 
 public static class BudgetMessage
 {
+    #region Messages
     public const string Remaining =
         "Budget: {0} (remaining: {1})";
 
@@ -16,4 +17,5 @@ public static class BudgetMessage
 
     public const string NoBudgetsFound =
         "No budgets found.";
+    #endregion
 }

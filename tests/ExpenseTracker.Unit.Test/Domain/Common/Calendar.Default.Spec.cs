@@ -6,6 +6,7 @@ namespace ExpenseTracker.Unit.Test.Domain.Common;
 
 public sealed class CalendarDefaultSpec
 {
+    #region Values
     [Fact]
     public void Default_ShouldHaveExpectedValues()
     {
@@ -18,6 +19,8 @@ public sealed class CalendarDefaultSpec
         CalendarDefault.Day.Default.Should().Be(CalendarConstraint.Day.Min);
     }
 
+    #endregion
+    #region Validation
     [Fact]
     public void DefaultYear_ShouldPassValidation()
     {
@@ -42,6 +45,8 @@ public sealed class CalendarDefaultSpec
         result.IsError.Should().BeFalse();
     }
 
+    #endregion
+    #region Creation
     [Fact]
     public void DateCreatedFromDefaults_ShouldUseDefaultComponents()
     {
@@ -58,4 +63,18 @@ public sealed class CalendarDefaultSpec
         CalendarValidation.ValidateMonth(date.Month).IsError.Should().BeFalse();
         CalendarValidation.ValidateDay(date.Day).IsError.Should().BeFalse();
     }
+
+    [Fact]
+    public void DateCreatedFromDefaults_ShouldBeWithinConstraints()
+    {
+        var date = new DateOnly(
+            CalendarDefault.Year.Default,
+            CalendarDefault.Month.Default,
+            CalendarDefault.Day.Default);
+
+        date.Year.Should().BeInRange(CalendarConstraint.Year.Min, CalendarConstraint.Year.Max);
+        date.Month.Should().BeInRange(CalendarConstraint.Month.Min, CalendarConstraint.Month.Max);
+        date.Day.Should().BeInRange(CalendarConstraint.Day.Min, CalendarConstraint.Day.Max);
+    }
+    #endregion
 }

@@ -6,6 +6,7 @@ namespace ExpenseTracker.Unit.Test.Domain.Common;
 
 public sealed class CalendarConstantsSpec
 {
+    #region Constraints
     [Fact]
     public void Constraint_ShouldHaveExpectedValues()
     {
@@ -18,4 +19,5 @@ public sealed class CalendarConstantsSpec
         CalendarConstraint.Day.Min.Should().Be(1);
         CalendarConstraint.Day.Max.Should().Be(31);
     }
+    #endregion
 }

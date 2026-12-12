@@ -4,6 +4,7 @@ namespace ExpenseTracker.Application.Domain.Expenses;
 
 public static class ExpenseValidation
 {
+    #region Id
     public static ErrorOr<Success> ValidateId(Guid id)
     {
         if (id == Guid.Empty)
@@ -13,6 +14,8 @@ public static class ExpenseValidation
         return Result.Success;
     }
 
+    #endregion
+    #region Description
     public static ErrorOr<Success> ValidateDescription(string description)
     {
         return description switch
@@ -24,6 +27,8 @@ public static class ExpenseValidation
         };
     }
 
+    #endregion
+    #region Amount
     public static ErrorOr<Success> ValidateAmount(decimal? amount)
     {
         return amount switch
@@ -37,6 +42,8 @@ public static class ExpenseValidation
         };
     }
 
+    #endregion
+    #region Category
     public static ErrorOr<Success> ValidateCategory(string? category)
     {
         return category switch
@@ -48,4 +55,5 @@ public static class ExpenseValidation
         };
     }
 
+    #endregion
 }

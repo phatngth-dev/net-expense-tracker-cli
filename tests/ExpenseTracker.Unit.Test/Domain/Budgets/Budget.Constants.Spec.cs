@@ -6,6 +6,7 @@ namespace ExpenseTracker.Unit.Test.Domain.Budgets;
 
 public sealed class BudgetConstantsSpec
 {
+    #region Constraints
     [Fact]
     public void Constraint_ShouldHaveExpectedValues()
     {
@@ -14,6 +15,8 @@ public sealed class BudgetConstantsSpec
         BudgetConstraint.Amount.DecimalPlaces.Should().Be(2);
     }
 
+    #endregion
+    #region Messages
     [Fact]
     public void Message_ShouldHaveExpectedTemplates()
     {
@@ -51,4 +54,5 @@ public sealed class BudgetConstantsSpec
         string.Format(BudgetMessage.Removed, "2024-06")
             .Should().Be("Budget for 2024-06 removed.");
     }
+    #endregion
 }

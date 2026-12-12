@@ -3,7 +3,7 @@ using AwesomeAssertions;
 using ExpenseTracker.Application.Domain.Common;
 using ExpenseTracker.Application.Domain.Expenses;
 
-namespace ExpenseTracker.Unit.Test.Domain;
+namespace ExpenseTracker.Unit.Test.Domain.Expenses;
 
 public sealed class ExpenseModelSpec
 {

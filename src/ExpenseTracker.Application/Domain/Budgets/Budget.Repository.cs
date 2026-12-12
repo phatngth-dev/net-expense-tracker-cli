@@ -4,6 +4,7 @@ namespace ExpenseTracker.Application.Domain.Budgets;
 
 public interface IBudgetRepository
 {
+    #region Methods
     Task<ErrorOr<List<Budget>>> GetBudgetsAsync(
         CancellationToken cancellationToken = default);
 
@@ -20,4 +21,5 @@ public interface IBudgetRepository
         int year,
         int month,
         CancellationToken cancellationToken = default);
+    #endregion
 }

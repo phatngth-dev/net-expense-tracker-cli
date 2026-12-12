@@ -2,6 +2,7 @@ namespace ExpenseTracker.Application.Domain.Expenses;
 
 public static class ExpenseConstraint
 {
+    #region Description
     public static class Description
     {
         public static class Length
@@ -10,6 +11,8 @@ public static class ExpenseConstraint
         }
     }
 
+    #endregion
+    #region Amount
     public static class Amount
     {
         public const decimal Min = 0.0m;
@@ -17,6 +20,8 @@ public static class ExpenseConstraint
         public static int DecimalPlaces = 2;
     }
 
+    #endregion
+    #region Category
     public static class Category
     {
         public static class Length
@@ -25,4 +30,5 @@ public static class ExpenseConstraint
             public const int Max = 50;
         }
     }
+    #endregion
 }

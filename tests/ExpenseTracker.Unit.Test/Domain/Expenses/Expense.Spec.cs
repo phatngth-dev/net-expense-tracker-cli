@@ -2,7 +2,7 @@ using AwesomeAssertions;
 
 using ExpenseTracker.Application.Domain.Expenses;
 
-namespace ExpenseTracker.Unit.Test.Domain;
+namespace ExpenseTracker.Unit.Test.Domain.Expenses;
 
 public sealed class ExpenseSpec
 {
@@ -22,6 +22,7 @@ public sealed class ExpenseSpec
         UpdatedAt = UpdatedAt
     };
 
+    #region Tests
     [Fact]
     public void Expense_Properties_ShouldHoldAssignedValues()
     {
@@ -73,4 +74,5 @@ public sealed class ExpenseSpec
         expense.CreatedAt.Should().Be(CreatedAt);
         expense.UpdatedAt.Should().Be(newUpdatedAt);
     }
+    #endregion
 }

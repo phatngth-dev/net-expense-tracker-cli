@@ -9,6 +9,7 @@ public sealed class BudgetSpec
     private static readonly DateTime CreatedAt = new(2024, 6, 1, 9, 0, 0);
     private static readonly DateTime UpdatedAt = new(2024, 6, 2, 10, 0, 0);
 
+    #region Tests
     [Fact]
     public void Budget_Properties_ShouldHoldAssignedValues()
     {
@@ -64,4 +65,5 @@ public sealed class BudgetSpec
         budget.CreatedAt.Should().Be(CreatedAt);
         budget.UpdatedAt.Should().Be(newUpdatedAt);
     }
+    #endregion
 }

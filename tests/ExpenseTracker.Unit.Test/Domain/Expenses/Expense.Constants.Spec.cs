@@ -2,10 +2,11 @@ using AwesomeAssertions;
 
 using ExpenseTracker.Application.Domain.Expenses;
 
-namespace ExpenseTracker.Unit.Test.Domain;
+namespace ExpenseTracker.Unit.Test.Domain.Expenses;
 
 public sealed class ExpenseConstantsSpec
 {
+    #region Constraints
     [Fact]
     public void Constraint_ShouldHaveExpectedValues()
     {
@@ -19,6 +20,8 @@ public sealed class ExpenseConstantsSpec
         ExpenseConstraint.Category.Length.Max.Should().Be(50);
     }
 
+    #endregion
+    #region Messages
     [Fact]
     public void Message_ShouldHaveExpectedTemplates()
     {
@@ -47,4 +50,5 @@ public sealed class ExpenseConstantsSpec
         string.Format(ExpenseMessage.Deleted, 7)
             .Should().Be("Expense deleted successfully (ID : 7).");
     }
+    #endregion
 }

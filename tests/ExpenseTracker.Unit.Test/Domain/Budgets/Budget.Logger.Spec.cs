@@ -8,6 +8,7 @@ namespace ExpenseTracker.Unit.Test.Domain.Budgets;
 
 public sealed class BudgetLoggerSpec
 {
+    #region Tests
     [Fact]
     public void LogBudgetSet_ShouldNotThrow()
     {
@@ -51,4 +52,5 @@ public sealed class BudgetLoggerSpec
 
         act.Should().NotThrow();
     }
+    #endregion
 }
