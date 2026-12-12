@@ -283,20 +283,26 @@ public sealed class JsonRepositoriesSpec : IDisposable
         var repository = provider.GetRequiredService<ICategoryRepository>();
         (await repository.AddAsync(new Category
         {
-            Id = CategoryId, Name = "Food",
-            CreatedAt = new DateTime(2024, 6, 1), UpdatedAt = new DateTime(2024, 6, 1)
+            Id = CategoryId,
+            Name = "Food",
+            CreatedAt = new DateTime(2024, 6, 1),
+            UpdatedAt = new DateTime(2024, 6, 1)
         })).IsError.Should().BeFalse();
         var travelId = 2;
         (await repository.AddAsync(new Category
         {
-            Id = travelId, Name = "Travel",
-            CreatedAt = new DateTime(2024, 6, 1), UpdatedAt = new DateTime(2024, 6, 1)
+            Id = travelId,
+            Name = "Travel",
+            CreatedAt = new DateTime(2024, 6, 1),
+            UpdatedAt = new DateTime(2024, 6, 1)
         })).IsError.Should().BeFalse();
 
         var duplicate = await repository.UpdateAsync(new Category
         {
-            Id = travelId, Name = "food",
-            CreatedAt = new DateTime(2024, 6, 1), UpdatedAt = new DateTime(2024, 6, 2)
+            Id = travelId,
+            Name = "food",
+            CreatedAt = new DateTime(2024, 6, 1),
+            UpdatedAt = new DateTime(2024, 6, 2)
         });
 
         duplicate.IsError.Should().BeTrue();
