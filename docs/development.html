@@ -33,7 +33,7 @@
         <tr><td><code>make build</code></td><td>Build the solution (<code>CONFIG=Release</code> by default; <code>VERSION=</code> stamps the assembly)</td></tr>
         <tr><td><code>make run ARGS='…'</code></td><td>Run the CLI from source</td></tr>
         <tr><td><code>make test</code></td><td>Build, then run the full test suite (514 tests)</td></tr>
-        <tr><td><code>make coverage</code></td><td>Tests under coverage with the 90% line / 75% branch gate</td></tr>
+        <tr><td><code>make coverage</code></td><td>Tests under coverage with the 90% line / 80% branch gate</td></tr>
         <tr><td><code>make smoke</code></td><td>End-to-end CLI smoke test against a temporary data directory</td></tr>
         <tr><td><code>make publish RID=…</code></td><td>Self-contained single-file publish for a runtime identifier</td></tr>
         <tr><td><code>make changelog VERSION=x.y.z</code></td><td>Generate the <code>CHANGELOG.md</code> section and this manual's changelog page</td></tr>
@@ -54,7 +54,7 @@
     <p>Coverage is collected with the repo-local <code>dotnet-coverage</code> tool over the shipped assemblies
     (<code>coverage.runsettings</code>), written to <code>artifacts/coverage/coverage.xml</code>, and checked by
     <code>scripts/check-coverage.cs</code> — a .NET file-based app (<code>dotnet run scripts/check-coverage.cs</code>),
-    no Python involved. Current coverage is about 94% line / 78% branch; the gate requires 90% / 75%.</p>
+    no Python involved. Current coverage is about 94% line / 80% branch; the gate requires 90% / 80%.</p>
 
     <h2>Changelog generation</h2>
     <p>Release sections are generated from Conventional Commit subjects since the previous tag:</p>

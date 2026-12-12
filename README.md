@@ -34,7 +34,7 @@ with vertical-slice features and a railway-oriented application API.
   partials, nested argument/command/message constants, and formatter partials.
 - Unit, integration and CLI test suites (504 tests) built with xUnit v3,
   AwesomeAssertions, Moq, theory data and parameterized cases.
-- CI enforces format, build and a 90% line / 75% branch coverage gate.
+- CI enforces format, build and a 90% line / 80% branch coverage gate.
 
 ## Requirements
 
@@ -78,12 +78,12 @@ make build CONFIG=Debug
 make test
 ```
 
-Coverage is collected and enforced (90% line / 75% branch) by the Make
+Coverage is collected and enforced (90% line / 80% branch) by the Make
 target, which invokes the .NET file-based coverage gate in
 [`scripts/check-coverage.cs`](scripts/check-coverage.cs):
 
 ```bash
-make coverage   # writes artifacts/coverage/coverage.xml; ~94% line / ~78% branch today
+make coverage   # writes artifacts/coverage/coverage.xml; ~94% line / ~80% branch today
 ```
 
 The repository opts in to the Microsoft Testing Platform runner through
@@ -376,7 +376,7 @@ Targets: `restore`, `format`, `format-fix`, `build`, `run` (`ARGS=...`),
 
 | Workflow | Trigger | What it does |
 | -------- | ------- | ------------ |
-| `CI` | Push or PR to `main`/`develop`/`dev`, manual dispatch | One Ubuntu job running the Makefile targets (`make restore/format/build/coverage`) with the 90/75 coverage gate and a coverage artifact. A Windows smoke job runs the same Make targets (GNU Make via Chocolatey, Git Bash shell) only on `main` pushes or manual dispatch. |
+| `CI` | Push or PR to `main`/`develop`/`dev`, manual dispatch | One Ubuntu job running the Makefile targets (`make restore/format/build/coverage`) with the 90/80 coverage gate and a coverage artifact. A Windows smoke job runs the same Make targets (GNU Make via Chocolatey, Git Bash shell) only on `main` pushes or manual dispatch. |
 | `Release` | Tag `v*.*.*` or manual dispatch | Verifies with `make restore/build/test`, publishes self-contained single-file binaries via `make publish` for `linux-x64`, `osx-arm64` and `win-x64`, generates `SHA256SUMS` and creates a GitHub release. |
 | `Pages` | Push to `main` touching `docs/`, manual dispatch | Deploys the static manual in `docs/` to GitHub Pages. |
 
