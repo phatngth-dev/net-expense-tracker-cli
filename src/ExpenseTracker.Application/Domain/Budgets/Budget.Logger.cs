@@ -92,4 +92,46 @@ public static partial class BudgetLogger
         int month,
         string errors);
     #endregion
+
+    #region Update
+    [LoggerMessage(
+        EventId = 3009,
+        Level = LogLevel.Information,
+        Message = "Budget updated successfully. Year: {Year}, Month: {Month}, Amount: {Amount}")]
+    public static partial void LogBudgetUpdateSuccess(
+        this ILogger logger,
+        int year,
+        int month,
+        decimal amount);
+
+    [LoggerMessage(
+        EventId = 3010,
+        Level = LogLevel.Warning,
+        Message = "Budget update failed. Year: {Year}, Month: {Month}, Errors: {Errors}")]
+    public static partial void LogBudgetUpdateFailure(
+        this ILogger logger,
+        int year,
+        int month,
+        string errors);
+    #endregion
+
+    #region Summary
+    [LoggerMessage(
+        EventId = 3011,
+        Level = LogLevel.Information,
+        Message = "Budget summary calculated. Year: {Year}, Total: {Total}, Count: {Count}")]
+    public static partial void LogBudgetSummarySuccess(
+        this ILogger logger,
+        int? year,
+        decimal total,
+        int count);
+
+    [LoggerMessage(
+        EventId = 3012,
+        Level = LogLevel.Warning,
+        Message = "Budget summary failed. Errors: {Errors}")]
+    public static partial void LogBudgetSummaryFailure(
+        this ILogger logger,
+        string errors);
+    #endregion
 }
